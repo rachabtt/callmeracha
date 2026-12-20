@@ -888,9 +888,9 @@
     interieur.innerHTML = `
       <div class="haut"><span class="fil">Rue Racha · Au bout de la rue · À propos de moi</span><button type="button" class="fermer" data-fermer>Retour dans la rue <kbd>Échap</kbd></button></div>
       <div class="grille grille-apropos">
-        <figure class="portrait pivot" tabindex="0" aria-label="Racha, l'avatar 3D de Sacha Buttet : glisser ou utiliser les flèches pour le faire pivoter">
+        <figure class="portrait pivot${tactile ? "" : " suit"}" tabindex="0" aria-label="Racha, l'avatar 3D de Sacha Buttet : ${tactile ? "glisser" : "il se tourne vers le curseur"} ; les flèches le font pivoter">
           <div class="vues">${Array.from({ length: 24 }, (_, k) => `<img src="medias/apropos/pivot/${String(k + 1).padStart(2, "0")}.png" alt="" draggable="false"${k === 11 ? ' class="active"' : ""}>`).join("")}</div>
-          <figcaption>Racha, ma version 3D <span>· glisse pour le faire pivoter</span></figcaption>
+          <figcaption>Racha, ma version 3D <span>· ${tactile ? "glisse pour le faire pivoter" : "il suit ton curseur"}</span></figcaption>
         </figure>
         <article class="recit defile">
           <p class="accroche">Sacha Buttet</p>
@@ -916,30 +916,56 @@
     setTimeout(() => interieur.focus({ preventScroll: true }), 50);
     if (location.hash !== "#a-propos") history.pushState({ apropos: true }, "", "#a-propos");
   }
-  // 24 vues rendues de trois quarts gauche à trois quarts droite ; la 12e est de face. On l'oriente, on ne le retourne pas.
+  // 24 vues rendues de trois quarts (regard vers la gauche de l'écran) à trois quarts (vers la droite) ; la 12e est de
+  // face. On l'oriente, on ne le retourne pas. À la souris, il se tourne vers le curseur ; au doigt, on le fait glisser.
   function brancherPivot(fig) {
-    const vues = $$(".vues img", fig), n = vues.length;
-    let pos = 11, tire = false, x0 = 0, p0 = 0;
-    const montrer = (p) => {
-      pos = borne(p, 0, n - 1);
+    const vues = $$(".vues img", fig), n = vues.length, FACE = 11;
+    let pos = FACE, cible = FACE, montree = FACE, anim = 0, tire = false, bouge = false, x0 = 0, p0 = 0;
+    const afficher = () => {
       const k = Math.round(pos);
-      vues.forEach((v, j) => v.classList.toggle("active", j === k));
+      if (k !== montree) { vues[montree].classList.remove("active"); vues[k].classList.add("active"); montree = k; }
     };
+    const pas = () => {
+      anim = 0;
+      if (!fig.isConnected) return;
+      pos += (cible - pos) * 0.16;
+      if (Math.abs(cible - pos) < 0.02) pos = cible;
+      afficher();
+      if (pos !== cible) anim = requestAnimationFrame(pas);
+    };
+    const vise = (p) => {
+      cible = borne(p, 0, n - 1);
+      if (reduit) { pos = cible; afficher(); } else if (!anim) anim = requestAnimationFrame(pas);
+    };
+    // la souris, partout sur la page : l'écart au centre du portrait donne l'orientation, jusqu'au bord de la fenêtre
+    const suivre = (e) => {
+      if (!fig.isConnected) { document.removeEventListener("pointermove", suivre); document.removeEventListener("mouseout", sortir); return; }
+      if (e.pointerType !== "mouse" || tire) return;
+      bouge = true;
+      const r = fig.getBoundingClientRect(), cx = r.left + r.width / 2, d = e.clientX - cx;
+      const t = borne(d / Math.max(d < 0 ? cx : innerWidth - cx, 1), -1, 1);
+      vise(FACE + t * (t < 0 ? FACE : n - 1 - FACE));
+    };
+    const sortir = (e) => { if (!e.relatedTarget && fig.isConnected) vise(FACE); };   // la souris quitte la fenêtre
+    document.addEventListener("pointermove", suivre);
+    document.addEventListener("mouseout", sortir);
+    // au doigt (ou au stylet), on le fait pivoter en glissant
     fig.addEventListener("pointerdown", (e) => {
-      tire = true; x0 = e.clientX; p0 = pos; fig.classList.add("tire");
+      if (e.pointerType === "mouse") return;
+      tire = true; x0 = e.clientX; p0 = cible; fig.classList.add("tire");
       try { fig.setPointerCapture(e.pointerId); } catch {}
     });
-    fig.addEventListener("pointermove", (e) => { if (tire) montrer(p0 + ((e.clientX - x0) / fig.clientWidth) * n * 1.1); });
+    fig.addEventListener("pointermove", (e) => { if (tire) vise(p0 + ((e.clientX - x0) / fig.clientWidth) * n * 1.1); });
     const lacher = () => { tire = false; fig.classList.remove("tire"); };
     fig.addEventListener("pointerup", lacher);
     fig.addEventListener("pointercancel", lacher);
     fig.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); e.stopPropagation(); montrer(pos + (e.key === "ArrowRight" ? 1 : -1)); }
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); e.stopPropagation(); vise(Math.round(cible) + (e.key === "ArrowRight" ? 1 : -1)); }
     });
-    // une petite invitation à l'ouverture : il tourne un peu la tête, puis revient de face
+    // une petite invitation à l'ouverture, tant que la souris n'a pas bougé : il tourne un peu la tête, puis revient de face
     if (!reduit) {
-      const etapes = [11, 10, 9, 8, 7, 7, 8, 9, 10, 11, 12, 13, 14, 15, 15, 14, 13, 12, 11];
-      etapes.forEach((k, j) => setTimeout(() => { if (!tire && fig.isConnected) montrer(k); }, 900 + j * 70));
+      const etapes = [10, 8, 7, 8, 10, 11, 13, 15, 16, 15, 13, 11];
+      etapes.forEach((k, j) => setTimeout(() => { if (!tire && !bouge && fig.isConnected) vise(k); }, 900 + j * 110));
     }
   }
   function ouvrirInterface(k) {
