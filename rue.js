@@ -350,7 +350,7 @@
     // 3. le panneau qui présente les interfaces
     const pw = mobile ? V * 0.84 : Math.min(380, V * 0.28), px = x + (mobile ? V * 0.08 : 80);
     element("panneau", `left:${f(px)}px;width:${f(pw)}px;bottom:${f(H - SOL + H * 0.13)}px`,
-      `<p class="petit">Interfaces · web et mobile</p><h2>Le design d'abord</h2><p>Je conçois et développe des sites et des applications. Ma démarche est d'abord front-end : une interface soignée, pensée comme une image, qui sert le propos et met l'information en avant avec cohérence et élégance.</p><p>Le site que tu parcours en est la preuve : dessiné, animé et codé à la main.</p>`);
+      `<h2>Le design d'abord</h2><p>Je conçois et développe des sites et des applications. Ma démarche est d'abord front-end : une interface soignée, pensée comme une image, qui sert le propos et met l'information en avant avec cohérence et élégance.</p><p>Le site que tu parcours en est la preuve : dessiné, animé et codé à la main.</p>`);
     decor += trait(`M${f(px + pw / 2)} ${f(SOL)}V${f(SOL - H * 0.13)}`, "trait fort");
     x += mobile ? V : pw + 160;
 
@@ -374,7 +374,7 @@
         <button type="button" data-mode="jour" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.2"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6L13 13M3 13l1.4-1.4M11.6 4.4L13 3"/></svg>Jour</button>
         <button type="button" data-mode="nuit" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 10.2A5.8 5.8 0 0 1 5.8 2.5a5.8 5.8 0 1 0 7.7 7.7Z"/></svg>Nuit</button>
       </div>
-      <p class="invitation"><button type="button" data-aller="interfaces"><span class="fleche g">←</span> Interfaces</button><span class="ou">ou fais défiler</span><button type="button" data-aller="images">Images 3D <span class="fleche">→</span></button></p>`);
+      <p class="invitation"><button type="button" data-aller="interfaces"><span class="fleche g">←</span> Interfaces</button><button type="button" data-aller="images">Images 3D <span class="fleche">→</span></button></p>`);
     $("h1", mur).style.fontSize = `${f((murW * 0.8) / 5.5)}px`;
     if (!mobile) decor += colonneMorris(murX + murW + V * 0.09, H * 0.42);
     decor += lampadaire(x + V * 0.95, H * 0.5);
@@ -420,7 +420,6 @@
     const cpw = mobile ? V * 0.9 : Math.min(860, V * 0.64), cpx = x + (V - cpw) / 2, bas = H * (mobile ? 0.06 : 0.08);
     const ct = element("panneau contact", `left:${f(cpx)}px;width:${f(cpw)}px;bottom:${f(H - SOL + bas)}px;max-height:${f(SOL - bas - (mobile ? 64 : 84))}px`,
       `<div class="ct-texte">
-        <p class="petit">Au bout de la rue</p>
         <h2>On en parle ?</h2>
         <p class="ct-intro">Envie de créer quelque chose de beau ? Écris-moi, qu'il s'agisse d'un projet, d'un test créatif ou juste de discuter 3D et interfaces. Je réponds toujours.</p>
         <ul class="liens">
@@ -604,21 +603,8 @@
     it.couleur.style.webkitMaskImage = g; it.couleur.style.maskImage = g;
   }
 
-  // ---------- l'indice pour le premier immeuble ----------
-  let indice = null;
-  function poserIndice() {
-    if (tactile || survole || mode === "nuit" || !immeubles[0]) return;
-    indice = document.createElement("p");
-    indice.className = "indice";
-    indice.textContent = "Passe la souris sur l'affiche";
-    // sous la bâche du premier immeuble, centré : une étiquette qui ne recouvre aucun dessin voisin
-    const it = immeubles[0];
-    indice.style.left = `${f(it.x + it.b.x + it.b.w / 2)}px`;
-    indice.style.top = `${f(SOL - it.T + it.b.y + it.b.h + 9)}px`;
-    rue.append(indice);
-  }
+  // ---------- le reflet fantôme de la lampe sur le premier immeuble, jusqu'au premier survol ----------
   function masquerIndice() {
-    if (indice) { indice.style.opacity = 0; setTimeout(() => indice && indice.remove(), 700); indice = null; }
     immeubles.forEach((it) => (it.lampe.fantome = false));
   }
 
@@ -736,8 +722,7 @@
     const prec = PROJETS[(i - 1 + PROJETS.length) % PROJETS.length], suiv = PROJETS[(i + 1) % PROJETS.length];
     interieur.innerHTML = `
       <div class="haut">
-        <span class="fil">Rue Racha · N° ${i + 1}</span>
-        <button type="button" class="fermer" data-fermer>Retour dans la rue <kbd>Échap</kbd></button>
+        <button type="button" class="fermer" data-fermer>Retour <kbd>Échap</kbd></button>
       </div>
       <div class="grille">
         <div class="film">
@@ -886,11 +871,10 @@
   function ouvrirAPropos() {
     ouvertIdx = 200;
     interieur.innerHTML = `
-      <div class="haut"><span class="fil">Rue Racha · Au bout de la rue · À propos de moi</span><button type="button" class="fermer" data-fermer>Retour dans la rue <kbd>Échap</kbd></button></div>
+      <div class="haut"><button type="button" class="fermer" data-fermer>Retour <kbd>Échap</kbd></button></div>
       <div class="grille grille-apropos">
-        <figure class="portrait pivot${tactile ? "" : " suit"}" tabindex="0" aria-label="Racha, l'avatar 3D de Sacha Buttet : ${tactile ? "glisser" : "il se tourne vers le curseur"} ; les flèches le font pivoter">
+        <figure class="portrait pivot${tactile ? "" : " suit"}" tabindex="0" aria-label="Racha, l'avatar 3D de Sacha Buttet">
           <div class="vues">${Array.from({ length: 24 }, (_, k) => `<img src="medias/apropos/pivot/${String(k + 1).padStart(2, "0")}.png" alt="" draggable="false"${k === 11 ? ' class="active"' : ""}>`).join("")}</div>
-          <figcaption>Racha, ma version 3D <span>· ${tactile ? "glisse pour le faire pivoter" : "il suit ton curseur"}</span></figcaption>
         </figure>
         <article class="recit defile">
           <p class="accroche">Sacha Buttet</p>
@@ -974,7 +958,7 @@
     const lignes = [["Cadre", it.cadre], ["Année", it.annee], ["Rôle", it.role], ["Outils", `<span class="pastilles">${it.outils.map((o) => `<span>${echapper(o)}</span>`).join("")}</span>`], ["État", it.etat]];
     const figure = (im) => `<figure class="capture ${im.format}"><img src="${imageInterface(im.src)}" alt="${echapper(im.legende)}" loading="lazy"><figcaption>${echapper(im.legende)}</figcaption></figure>`;
     interieur.innerHTML = `
-      <div class="haut"><span class="fil">Rue Racha · Atelier des interfaces · ${k + 1} / ${INTERFACES.length}</span><button type="button" class="fermer" data-fermer>Retour dans la rue <kbd>Échap</kbd></button></div>
+      <div class="haut"><button type="button" class="fermer" data-fermer>Retour <kbd>Échap</kbd></button></div>
       <div class="grille grille-interface" style="--fond-it:${it.fond}">
         <article class="recit fixe">
           <p class="accroche">${echapper(it.type)}</p>
@@ -1029,7 +1013,6 @@
       largeur = innerWidth;
       construire();
       window.scrollTo(0, p * (total - V)); courant = precedent = window.scrollY;
-      poserIndice();
     }, 200);
   });
 
@@ -1040,7 +1023,6 @@
   construireListe();
   window.scrollTo(0, ancres.accueil); // la promenade commence au milieu de la rue, devant le mur peint
   courant = precedent = window.scrollY;
-  poserIndice();
   if (!tactile && immeubles[0]) setTimeout(() => { if (!survole && mode === "jour") immeubles[0].lampe.fantome = true; }, 400);
   const depart = location.hash.match(/^#projet\/(.+)$/);
   if (depart) { const i = PROJETS.findIndex((p) => p.slug === depart[1]); if (i >= 0) { allerA(immeubles[i].x + immeubles[i].W / 2); courant = precedent = window.scrollY; ouvrir(i); } }
