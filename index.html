@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Racha · Images 3D & interfaces · La rue</title>
+  <meta name="description" content="Racha conçoit des images 3D intégrées au réel et des interfaces web et mobiles. Une promenade dans une rue de Paris : les images à droite, les interfaces à gauche.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,500;0,600;1,400;1,500&family=JetBrains+Mono:wght@500&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="rue.css">
+</head>
+<body>
+  <!-- La page défile verticalement ; la rue avance horizontalement. La hauteur de la piste est calculée par rue.js. -->
+  <div class="piste" aria-hidden="true"></div>
+
+  <div class="scene" aria-label="Une rue de Paris dessinée : chaque immeuble présente un projet">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <defs>
+        <radialGradient id="halo">
+          <stop offset="0" stop-color="#ffd36b" stop-opacity="0.75"/>
+          <stop offset="0.35" stop-color="#ffd36b" stop-opacity="0.22"/>
+          <stop offset="1" stop-color="#ffd36b" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+    </svg>
+    <div class="ciel"></div>
+    <div class="couche couche-loin" aria-hidden="true"></div>
+    <div class="couche couche-rue"></div>
+  </div>
+
+  <header class="entete">
+    <a class="plaque-rue" href="#" data-aller="accueil" aria-label="Racha, retour à l'accueil">
+      <small>3D<sup>e</sup> Arr<sup>t</sup></small>
+      <strong>Rue Racha</strong>
+    </a>
+    <nav class="menu" aria-label="Sections">
+      <a href="#a-propos" data-aller="apropos">À propos</a>
+      <a href="#interfaces" data-aller="interfaces">Interfaces</a>
+      <a href="#images" data-aller="images">Images</a>
+      <a href="#contact" data-aller="contact">Contact</a>
+      <button type="button" class="ouvrir-liste" aria-haspopup="dialog">Liste</button>
+    </nav>
+  </header>
+
+  <footer class="plan" aria-label="Plan de la rue">
+    <span class="heure" aria-label="Heure de la promenade">12:00</span>
+    <div class="ligne"><span class="rempli"></span></div>
+    <span class="lieu">Accueil</span>
+  </footer>
+
+  <section class="interieur" role="dialog" aria-modal="true" aria-label="Projet" tabindex="-1"></section>
+
+  <section class="liste" role="dialog" aria-modal="true" aria-label="Tous les projets" tabindex="-1">
+    <div class="haut">
+      <h2>Tous les projets</h2>
+      <button type="button" class="fermer fermer-liste">Fermer <kbd>Échap</kbd></button>
+    </div>
+    <ol></ol>
+  </section>
+  <img class="apercu-liste" alt="" aria-hidden="true">
+
+  <script src="commun/projets.js"></script>
+  <script src="rue.js"></script>
+</body>
+</html>
