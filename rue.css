@@ -324,7 +324,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 /* fiche d'une interface : le récit reste en place, la galerie défile */
 .grille-interface { grid-template-columns: minmax(300px, 0.8fr) 1.2fr; }
-.grille-interface .recit h2 { font-size: clamp(36px, 3.7vw, 66px); margin-bottom: 20px; }
+.grille-interface .recit h2 { font-size: clamp(30px, 3.2vw, 58px); margin-bottom: 20px; overflow-wrap: normal; } /* un mot ne se coupe jamais : « FORMATION » doit tenir */
 /* la colonne du récit ne défile pas : on la resserre pour qu'elle tienne dans l'écran */
 .grille-interface .fixe { padding-top: clamp(20px, 3vw, 40px); padding-bottom: 24px; }
 .grille-interface .recit .phrase { margin-bottom: 16px; }
