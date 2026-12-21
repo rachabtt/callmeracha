@@ -524,10 +524,11 @@
   }
 
   // ---------- le passant : Racha, rendu en 3D, marche quand la rue avance ----------
-  // Deux bandes de 17 images (medias/passant, outils/avatar/marcher.py) : l'image 0 debout, puis un cycle de marche de
-  // 16 images, vers la droite (racha-d) ou vers la gauche (racha-g). Un cycle (deux pas) couvre 0,5345 fois la hauteur
-  // d'une image : la phase avance d'autant que la rue défile, les pieds ne glissent pas. Les semelles sont à 8,6 % du bas.
-  const PASSANT = { images: 16, ratio: 202 / 280, cycle: 0.5345, sol: 0.086 };
+  // Deux bandes de 19 images (medias/passant, outils/avatar/marcher_mixamo.py) : l'image 0 debout (l'attente de Mixamo),
+  // puis le cycle de marche de Mixamo en 18 images, vers la droite (racha-d) ou vers la gauche (racha-g). Un cycle (deux
+  // pas) couvre 0,752 fois la hauteur d'une image : la phase avance d'autant que la rue défile, les pieds ne glissent pas.
+  // Les semelles sont à 6 % du bas ; l'ombre est dans les images.
+  const PASSANT = { images: 18, ratio: 202 / 280, cycle: 0.752, sol: 0.06 };
   let vuePassant = -1;
   function construirePassant() {
     if (passant) passant.remove();
@@ -536,9 +537,8 @@
     passant = document.createElement("div");
     passant.className = "passant";
     passant.setAttribute("aria-hidden", "true");
-    passant.style.cssText = `left:${Math.round(V * (V < 760 ? 0.08 : 0.15))}px;top:${SOL + Math.round(H * 0.05) - Math.round(h * (1 - PASSANT.sol))}px;width:${w}px;height:${h}px;--l:${w}px`;
-    passant.innerHTML = `<span class="ombre-passant"></span>
-      <span class="vue-passant vers-d" style="background-image:url(medias/passant/racha-d.webp)"></span>
+    passant.style.cssText = `left:${Math.round(V * (V < 760 ? 0.08 : 0.15))}px;top:${SOL + Math.round(H * 0.05) - Math.round(h * (1 - PASSANT.sol))}px;width:${w}px;height:${h}px;--l:${w}px;--n:${PASSANT.images + 1}`;
+    passant.innerHTML = `<span class="vue-passant vers-d" style="background-image:url(medias/passant/racha-d.webp)"></span>
       <span class="vue-passant vers-g" style="background-image:url(medias/passant/racha-g.webp)"></span>`;
     scene.append(passant);
     ["d", "g"].forEach((s) => { new Image().src = `medias/passant/racha-${s}.webp`; });
@@ -549,7 +549,8 @@
     if (!passant) return;
     // la phase avance toujours ; c'est la bande (vers la droite ou vers la gauche) qui donne le sens
     const bouge = Math.abs(dx) > 0.15;
-    if (bouge) { phase += Math.min(Math.abs(dx) * foulee, (2 * Math.PI) / PASSANT.images); sens = dx > 0 ? 1 : -1; }
+    // au plus deux cycles par seconde : quand la rue file plus vite, il garde un pas de marche au lieu de trottiner
+    if (bouge) { phase += Math.min(Math.abs(dx) * foulee, (2 * Math.PI) / 30); sens = dx > 0 ? 1 : -1; }
     allure += ((bouge ? 1 : 0) - allure) * 0.14;
     const k = allure < 0.35 ? 0 : 1 + (Math.floor((phase / (2 * Math.PI)) * PASSANT.images) % PASSANT.images);
     const vue = k * 2 + (sens > 0 ? 0 : 1);
