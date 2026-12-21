@@ -238,11 +238,10 @@
     for (let k = 0; k < 4; k++) s += cadre(x - w * 0.38, y0 - h * (0.74 - k * 0.16), w * 0.76, h * 0.13, "trait fin");
     return s;
   }
-  // les deux panneaux du mur d'accueil : des plaques émaillées en forme de flèche, vissées au mur et qui le débordent
+  // les deux panneaux du mur d'accueil : des plaques émaillées en forme de flèche, qui débordent du mur
   function panneauDirection(cle, nom, sens) {
     const plaque = `<svg viewBox="0 0 300 70" aria-hidden="true"${sens < 0 ? ' style="transform:scaleX(-1)"' : ""}>
-      <path class="plaque" d="M2 2H258L297 35L258 68H2Z"/><path class="filet" d="M9 9H255L287 35L255 61H9Z"/>
-      <circle class="vis" cx="17" cy="35" r="2.8"/><circle class="vis" cx="246" cy="35" r="2.8"/></svg>`;
+      <path class="plaque" d="M2 2H258L297 35L258 68H2Z"/><path class="filet" d="M9 9H255L287 35L255 61H9Z"/></svg>`;
     return `<button type="button" class="panneau-direction ${sens < 0 ? "vers-gauche" : "vers-droite"}" data-aller="${cle}">${plaque}<span>${nom}</span></button>`;
   }
   function plaqueDirection(x, h) {
@@ -340,7 +339,7 @@
       const ey = mobile ? SOL - vitrine + (vitrine - sh) / 2 : SOL - vitrine + rgap + rang * (sh + rgap);
       const une = it.images[0];
       const e = element("ecran", `left:${f(ex)}px;top:${f(ey)}px;width:${f(sw)}px;height:${f(sh)}px`,
-        `<div class="barre"><i></i><i></i><i></i><span>${echapper(it.barre)}</span></div><div class="corps"><img src="${imageInterface(une.src)}" alt="" loading="lazy" class="${une.format}"></div><div class="legende"><span>${echapper(it.titre)}</span><span>${String(it.annee).slice(-4)}</span></div>`, "button");
+        `<div class="barre"><i></i><i></i><i></i><span>${echapper(it.barre)}</span></div><div class="corps"><img src="${imageInterface(une.src)}" alt="" loading="lazy" decoding="async" class="${une.format}"></div><div class="legende"><span>${echapper(it.titre)}</span><span>${String(it.annee).slice(-4)}</span></div>`, "button");
       e.type = "button";
       e.dataset.interface = k;
       e.setAttribute("aria-label", `${it.titre} : ${it.type}`);
@@ -377,10 +376,6 @@
     arriere += `<path class="plein" d="M${f(murX)} ${f(SOL)}V${f(SOL - murH)}h${f(murW * 0.62)}l${f(murW * 0.18)} ${f(-H * 0.05)}h${f(murW * 0.2)}V${f(SOL)}Z"/>`;
     const mur = element("mur", `left:${f(murX)}px;top:${f(SOL - murH)}px;width:${f(murW)}px;height:${f(murH)}px`,
       `<h1>Racha</h1><p class="devise">fait apparaître des choses.</p><p class="metier">Images 3D · Interfaces · Paris</p>
-      <div class="bascule-mode" role="group" aria-label="Mode d'affichage">
-        <button type="button" data-mode="jour" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.2"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6L13 13M3 13l1.4-1.4M11.6 4.4L13 3"/></svg>Jour</button>
-        <button type="button" data-mode="nuit" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 10.2A5.8 5.8 0 0 1 5.8 2.5a5.8 5.8 0 1 0 7.7 7.7Z"/></svg>Nuit</button>
-      </div>
       ${panneauDirection("interfaces", "Interfaces", -1)}${panneauDirection("images", "Images 3D", 1)}`);
     $("h1", mur).style.fontSize = `${f((murW * 0.8) / 5.5)}px`;
     if (!mobile) decor += colonneMorris(murX + murW + V * 0.09, H * 0.42);
@@ -401,7 +396,7 @@
       const el = element("immeuble", `left:${f(x)}px;top:${f(SOL - im.T)}px;width:${f(W)}px;height:${f(im.T)}px`,
         svg(W, im.T, im.contenu) +
         `<span class="bache" style="left:${f(b.x)}px;top:${f(b.y)}px;width:${f(b.w)}px;height:${f(b.h)}px">
-          <img src="${media("dessins", p.slug, "jpg")}" alt="" loading="lazy">
+          <img src="${media("dessins", p.slug, "jpg")}" alt="" loading="lazy" decoding="async">
           <video class="dessin" muted loop playsinline preload="none" data-src="${media("dessins", p.slug)}"></video>
           <video class="couleur vide" muted loop playsinline preload="none" data-src="${media("films", p.slug)}" poster="${media("affiches", p.slug, "jpg")}"></video>
           <span class="etiquette"><span>${echapper(p.client.split(",")[0])}</span><span>${p.annee || ""}</span></span>
@@ -485,7 +480,7 @@
   }
 
   // ---------- deux modes : jour et nuit ----------
-  // Au départ, la rue suit le réglage clair ou sombre du navigateur ; le bouton du mur d'accueil change de mode. Le choix
+  // Au départ, la rue suit le réglage clair ou sombre du navigateur ; le bouton du coin, en haut à droite, change de mode. Le choix
   // est gardé ; s'il redevient celui du navigateur, il est oublié et la rue suit de nouveau le navigateur.
   const MODES = { jour: { papier: "#f3f1ec", encre: "#002fa7", nuit: 0 }, nuit: { papier: "#002fa7", encre: "#f3f1ec", nuit: 1 } };
   const CLE_MODE = "rue-racha-mode", sombre = matchMedia("(prefers-color-scheme: dark)");
@@ -531,8 +526,8 @@
   // ---------- le passant : Racha, rendu en 3D, marche quand la rue avance ----------
   // Deux bandes de 17 images (medias/passant, outils/avatar/marcher.py) : l'image 0 debout, puis un cycle de marche de
   // 16 images, vers la droite (racha-d) ou vers la gauche (racha-g). Un cycle (deux pas) couvre 0,5345 fois la hauteur
-  // d'une image : la phase avance d'autant que la rue défile, les pieds ne glissent pas. Le sol est à 4 % du bas.
-  const PASSANT = { images: 16, ratio: 202 / 280, cycle: 0.5345, sol: 0.04 };
+  // d'une image : la phase avance d'autant que la rue défile, les pieds ne glissent pas. Les semelles sont à 8,6 % du bas.
+  const PASSANT = { images: 16, ratio: 202 / 280, cycle: 0.5345, sol: 0.086 };
   let vuePassant = -1;
   function construirePassant() {
     if (passant) passant.remove();
@@ -546,6 +541,7 @@
       <span class="vue-passant vers-d" style="background-image:url(medias/passant/racha-d.webp)"></span>
       <span class="vue-passant vers-g" style="background-image:url(medias/passant/racha-g.webp)"></span>`;
     scene.append(passant);
+    ["d", "g"].forEach((s) => { new Image().src = `medias/passant/racha-${s}.webp`; });
     vuePassant = -1;
     animerPassant(0);
   }
@@ -643,7 +639,18 @@
   });
 
   // ---------- la boucle ----------
+  let rueEnPause = false;
   function boucle() {
+    // une page ouverte cache la rue : ses vidéos s'arrêtent et la boucle ne calcule plus rien, jusqu'à la fermeture
+    if (ouvertIdx >= 0 || liste.classList.contains("ouvert")) {
+      if (!rueEnPause) {
+        rueEnPause = true;
+        immeubles.forEach((it) => { if (it.joue) { it.joue = false; it.dessin.pause(); it.couleur.pause(); } });
+      }
+      requestAnimationFrame(boucle);
+      return;
+    }
+    rueEnPause = false;
     const cible = saisieActive ? fige : window.scrollY;
     courant += (cible - courant) * (reduit ? 1 : 0.11);
     if (Math.abs(cible - courant) < 0.3) courant = cible;
@@ -676,15 +683,20 @@
       $$(".menu [data-aller]").forEach((m) => m.classList.toggle("actif", m.dataset.aller === section));
     }
 
-    // tracé des immeubles, vidéos, lampes
+    // tracé des immeubles, vidéos, lampes ; au plus une nouvelle vidéo par image, pour ne pas saccader le défilement
+    let nouveauxChargements = 0;
+    if (!chargementAvatar && ancres.interfaces && x < ancres.interfaces) prechargerAvatar();
     immeubles.forEach((it) => {
       const gauche = it.x - x;
       const trace = reduit ? 1 : borne((V - gauche) / (V * 0.42), 0, 1);
       if (Math.abs(trace - it.trace) > 0.004) { it.trace = trace; it.el.style.setProperty("--trace", trace.toFixed(3)); }
       const visible = gauche < V * 1.15 && gauche + it.W > -V * 0.15;
-      if (visible && !it.charge) {
+      if (visible && !it.charge && nouveauxChargements < 1) {
         it.dessin.src = it.dessin.dataset.src; it.couleur.src = it.couleur.dataset.src;
-        it.dessin.preload = it.couleur.preload = "auto"; it.charge = true;
+        it.dessin.preload = it.couleur.preload = "auto"; it.charge = true; nouveauxChargements++;
+      } else if (it.charge && !it.joue && (gauche > V * 4 || gauche + it.W < -V * 3)) {
+        // loin de l'écran : la vidéo rend sa mémoire, elle se rechargera (depuis le cache) au retour
+        it.dessin.removeAttribute("src"); it.couleur.removeAttribute("src"); it.dessin.load(); it.couleur.load(); it.charge = false;
       }
       if (visible && trace > 0.5 && !it.joue && it.charge) { it.joue = true; jouer(it); }
       else if ((!visible || trace <= 0.5) && it.joue) { it.joue = false; it.dessin.pause(); it.couleur.pause(); }
@@ -728,7 +740,7 @@
       </div>
       <div class="grille">
         <div class="film">
-          <div class="cadre ${p.format === "carre" ? "carre" : ""}"><video src="${media("films-son", p.slug)}" poster="${media("affiches", p.slug, "jpg")}" playsinline loop muted autoplay></video></div>
+          <div class="cadre ${p.format === "carre" ? "carre" : ""}"><video data-src="${media("films-son", p.slug)}" poster="${media("affiches", p.slug, "jpg")}" playsinline loop muted preload="none"></video></div>
           <div class="commandes">
             <button type="button" data-lecture aria-label="Pause">${icone("pause")}</button>
             <div class="avance" data-avance aria-label="Avancer dans le film"><i></i></div>
@@ -744,8 +756,8 @@
           <dl class="fiche">${fiche.map(([k, v]) => `<dt>${k}</dt><dd>${typeof v === "string" && !v.startsWith("<") ? echapper(v) : v}</dd>`).join("")}
             <dt>Outils</dt><dd class="pastilles">${p.outils.map((o) => `<span>${o}</span>`).join("")}</dd></dl>
           <p class="credits">${echapper(p.credits)}</p>
-          ${p.comparaison ? `<section class="comparaison"><h3>Le décor, puis la 3D</h3><div class="zone"><img src="medias/comparaisons/${p.slug}-avant.jpg" alt="L'allée du centre commercial, vide"><img class="apres" src="medias/comparaisons/${p.slug}-apres.jpg" alt="La même allée, avec l'araignée en 3D"></div><p>${tactile ? "Fais glisser ton doigt" : "Passe la souris"} : l'araignée n'existe que là où tu éclaires. Le plan est le même, seule la 3D change.</p></section>` : ""}
-          ${p.extra ? `<section class="supplement"><h3>L'apparition de Roger</h3><video src="${media("films", p.extra)}" muted loop autoplay playsinline></video></section>` : ""}
+          ${p.comparaison ? `<section class="comparaison"><h3>Le décor, puis la 3D</h3><div class="zone"><img decoding="async" src="medias/comparaisons/${p.slug}-avant.jpg" alt="L'allée du centre commercial, vide"><img class="apres" src="medias/comparaisons/${p.slug}-apres.jpg" alt="La même allée, avec l'araignée en 3D"></div><p>${tactile ? "Fais glisser ton doigt" : "Passe la souris"} : l'araignée n'existe que là où tu éclaires. Le plan est le même, seule la 3D change.</p></section>` : ""}
+          ${p.extra ? `<section class="supplement"><h3>L'apparition de Roger</h3><video data-differee data-src="${media("films", p.extra)}" muted loop playsinline preload="none"></video></section>` : ""}
           <nav class="suite" aria-label="Projets voisins">
             <button type="button" data-voisin="${(i - 1 + PROJETS.length) % PROJETS.length}"><span>← N° ${((i - 1 + PROJETS.length) % PROJETS.length) + 1}</span><strong>${echapper(prec.titre)}</strong></button>
             <button type="button" data-voisin="${(i + 1) % PROJETS.length}"><span>N° ${((i + 1) % PROJETS.length) + 1} →</span><strong>${echapper(suiv.titre)}</strong></button>
@@ -753,6 +765,7 @@
         </article>
       </div>`;
     brancherFilm();
+    differer(interieur);
     if (p.comparaison) brancherComparaison($(".comparaison .zone", interieur));
     if (depuis && !reduit) {
       const r = depuis.getBoundingClientRect();
@@ -764,8 +777,18 @@
     setTimeout(() => interieur.focus({ preventScroll: true }), 50);
     if (location.hash !== `#projet/${p.slug}`) history.pushState({ projet: i }, "", `#projet/${p.slug}`);
   }
+  // les vidéos plus bas dans une page ne se chargent qu'en arrivant à l'écran, et s'arrêtent en le quittant
+  let observateurPage = null;
+  function differer(racine) {
+    observateurPage?.disconnect();
+    observateurPage = new IntersectionObserver((entrees) => entrees.forEach(({ target: v, isIntersecting }) => {
+      if (isIntersecting) { if (!v.getAttribute("src")) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause();
+    }), { rootMargin: "200px" });
+    $$("video[data-differee]", racine).forEach((v) => observateurPage.observe(v));
+  }
   function fermer(depuisHistorique) {
     if (ouvertIdx < 0) return;
+    observateurPage?.disconnect();
     const i = ouvertIdx;
     ouvertIdx = -1;
     interieur.classList.remove("ouvert");
@@ -783,7 +806,9 @@
   }
   function brancherFilm() {
     const v = $(".film video", interieur), bL = $("[data-lecture]", interieur), bS = $("[data-son]", interieur), av = $("[data-avance]", interieur);
-    v.play().catch(() => {});
+    // le film se charge une fois la page ouverte (ou tout de suite si l'on passe d'un projet à l'autre)
+    const lancer = () => { if (!v.isConnected) return; v.src = v.dataset.src; v.play().catch(() => {}); };
+    setTimeout(lancer, interieur.classList.contains("ouvert") || reduit ? 0 : 850);
     bL.addEventListener("click", () => { if (v.paused) v.play(); else v.pause(); });
     v.addEventListener("play", () => { bL.innerHTML = icone("pause"); bL.setAttribute("aria-label", "Pause"); });
     v.addEventListener("pause", () => { bL.innerHTML = icone("lecture"); bL.setAttribute("aria-label", "Lecture"); });
@@ -839,6 +864,9 @@
   const fermerListe = () => { liste.classList.remove("ouvert"); document.body.style.overflow = ""; $(".apercu-liste").style.opacity = 0; };
 
   // ---------- événements ----------
+  const versAPropos = (e) => { if (e.target.closest?.('[data-aller="apropos"], [data-apropos]')) prechargerAvatar().catch(() => {}); };
+  document.addEventListener("pointerover", versAPropos, { passive: true });
+  document.addEventListener("focusin", versAPropos);
   document.addEventListener("click", (e) => {
     const bm = e.target.closest(".bascule-mode [data-mode]");
     if (bm) { changerMode(bm.dataset.mode, bm); return; }
@@ -876,7 +904,7 @@
       <div class="haut"><button type="button" class="fermer" data-fermer>Retour <kbd>Échap</kbd></button></div>
       <div class="grille grille-apropos">
         <figure class="portrait" role="img" aria-label="Racha, l'avatar 3D de Sacha Buttet">
-          <div class="scene3d"><div class="aura"></div><img class="affiche" src="medias/apropos/racha.webp" alt="" draggable="false"></div>
+          <div class="scene3d"><img class="affiche" src="medias/apropos/racha.webp" alt="" draggable="false"></div>
         </figure>
         <article class="recit defile">
           <p class="accroche">Sacha Buttet</p>
@@ -902,32 +930,40 @@
     setTimeout(() => interieur.focus({ preventScroll: true }), 50);
     if (location.hash !== "#a-propos") history.pushState({ apropos: true }, "", "#a-propos");
   }
-  // l'avatar 3D (three.js, commun/avatar3d.js, chargé à la première visite) : il suit le curseur des yeux, de la tête et
-  // du buste. Sans WebGL, ou en ouvrant le fichier sans serveur, l'image fixe reste à sa place.
+  // l'avatar 3D (three.js, commun/avatar3d.js) : il suit le curseur des yeux, de la tête et du buste. Le moteur et le
+  // modèle se chargent quand on approche du bout de la rue (ou qu'on vise le lien), puis il s'installe une fois la page
+  // ouverte, pour ne pas freiner son apparition. Sans WebGL, ou en ouvrant le fichier sans serveur, l'image fixe reste.
+  const MODELE_AVATAR = "medias/apropos/racha.glb";
   let chargementAvatar = null;
+  function prechargerAvatar() {
+    if (!chargementAvatar) {
+      chargementAvatar = location.protocol === "file:" ? Promise.reject(new Error("fichier local")) : new Promise((ok, ko) => {
+        const sc = document.createElement("script");
+        sc.src = "commun/avatar3d.js";
+        sc.onload = ok;
+        sc.onerror = ko;
+        document.head.appendChild(sc);
+      }).then(() => { window.RachaAvatar.precharger(MODELE_AVATAR).catch(() => {}); });
+      chargementAvatar.catch(() => {});
+    }
+    return chargementAvatar;
+  }
   function brancherAvatar(boite) {
-    if (location.protocol === "file:") return;
-    chargementAvatar ||= new Promise((ok, ko) => {
-      const sc = document.createElement("script");
-      sc.src = "commun/avatar3d.js";
-      sc.onload = ok;
-      sc.onerror = ko;
-      document.head.appendChild(sc);
-    });
-    chargementAvatar.then(() => {
+    const installer = () => prechargerAvatar().then(() => {
       if (!boite.isConnected || !window.RachaAvatar) return;
-      window.RachaAvatar.monter(boite, "medias/apropos/racha.glb", {
+      window.RachaAvatar.monter(boite, MODELE_AVATAR, {
         reduit,
         pret: () => boite.classList.add("pret3d"),
         erreur: () => boite.querySelector(".toile3d")?.remove(),
       });
     }).catch(() => {});
+    setTimeout(installer, reduit ? 0 : 850);   // après le fondu d'ouverture de la page
   }
   function ouvrirInterface(k) {
     const it = INTERFACES[k], suivante = INTERFACES[(k + 1) % INTERFACES.length];
     ouvertIdx = 100 + k;
     const lignes = [["Cadre", it.cadre], ["Année", it.annee], ["Rôle", it.role], ["Outils", `<span class="pastilles">${it.outils.map((o) => `<span>${echapper(o)}</span>`).join("")}</span>`], ["État", it.etat]];
-    const figure = (im) => `<figure class="capture ${im.format}"><img src="${imageInterface(im.src)}" alt="${echapper(im.legende)}" loading="lazy"><figcaption>${echapper(im.legende)}</figcaption></figure>`;
+    const figure = (im) => `<figure class="capture ${im.format}"><img src="${imageInterface(im.src)}" alt="${echapper(im.legende)}" loading="lazy" decoding="async"><figcaption>${echapper(im.legende)}</figcaption></figure>`;
     interieur.innerHTML = `
       <div class="haut"><button type="button" class="fermer" data-fermer>Retour <kbd>Échap</kbd></button></div>
       <div class="grille grille-interface" style="--fond-it:${it.fond}">

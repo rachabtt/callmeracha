@@ -82,7 +82,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .passant .vue-passant { position: absolute; inset: 0; display: none; background-repeat: no-repeat;
   background-size: calc(var(--l) * 17) 100%; background-position: calc(var(--k, 0) * var(--l) * -1) 0; }
 .passant:not([data-sens="g"]) .vers-d, .passant[data-sens="g"] .vers-g { display: block; }
-.passant .ombre-passant { position: absolute; left: 20%; right: 20%; bottom: calc(4% - 3px); height: 6px; border-radius: 50%;
+.passant .ombre-passant { position: absolute; left: 28%; right: 28%; bottom: calc(8.6% - 3px); height: 6px; border-radius: 50%;
   background: rgba(0, 20, 70, 0.22); filter: blur(2px); }
 .oiseau { position: absolute; left: 100%; animation: vole linear infinite; }
 .oiseau svg { display: block; overflow: visible; animation: bat 0.5s ease-in-out infinite alternate; transform-origin: center; }
@@ -126,16 +126,15 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   margin: 1.5em 0 0; font: 700 clamp(10px, 0.95vw, 13px)/1.4 var(--syne); letter-spacing: 0.22em; text-transform: uppercase;
   border-top: 1px solid currentColor; border-bottom: 1px solid currentColor; padding: 0.55em 1em;
 }
+/* le bouton jour / nuit : toujours dans le coin en haut à droite, au-dessus des pages ouvertes */
 .bascule-mode {
-  display: inline-flex; gap: 2px; margin-top: 1.4em; padding: 3px; border-radius: 999px; box-shadow: inset 0 0 0 1.2px var(--papier);
+  position: fixed; z-index: 60; top: 18px; right: 22px; display: flex; gap: 2px; padding: 4px; border-radius: 999px;
+  background: var(--papier); box-shadow: inset 0 0 0 1.5px var(--encre);
 }
-.bascule-mode button {
-  display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px; border-radius: 999px; color: var(--papier);
-  font: 700 10.5px/1 var(--syne); letter-spacing: 0.12em; text-transform: uppercase; transition: background 0.2s, color 0.2s;
-}
-.bascule-mode svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
-.bascule-mode button[aria-pressed="true"] { background: var(--papier); color: var(--encre); }
-.bascule-mode button[aria-pressed="false"]:hover { box-shadow: inset 0 0 0 1px var(--papier); }
+.bascule-mode button { display: grid; place-items: center; width: 27px; height: 27px; border-radius: 999px; color: var(--encre); transition: background 0.2s, color 0.2s; }
+.bascule-mode svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.bascule-mode button[aria-pressed="true"] { background: var(--encre); color: var(--papier); }
+.bascule-mode button[aria-pressed="false"]:hover { box-shadow: inset 0 0 0 1px var(--encre); }
 .panneau-direction {
   position: absolute; bottom: 8%; width: clamp(230px, 20vw, 320px); aspect-ratio: 300 / 70; padding: 0;
   color: var(--encre); transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -145,16 +144,14 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .panneau-direction svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .panneau-direction .plaque { fill: var(--papier); stroke: var(--encre); stroke-width: 2.5; stroke-linejoin: round; transition: fill 0.2s; }
 .panneau-direction .filet { fill: none; stroke: var(--encre); stroke-width: 1.5; stroke-linejoin: round; transition: stroke 0.2s; }
-.panneau-direction .vis { fill: var(--encre); transition: fill 0.2s; }
 .panneau-direction span {
-  position: relative; display: flex; align-items: center; justify-content: center; height: 100%; padding: 0 23% 0 8%;
+  position: relative; display: flex; align-items: center; justify-content: center; height: 100%; padding: 0 calc(15% + 1em) 0 calc(3% + 1em);
   font: 800 clamp(14px, 1.2vw, 19px)/1 var(--syne); letter-spacing: 0.06em; white-space: nowrap; text-transform: uppercase; transition: color 0.2s;
 }
-.panneau-direction.vers-gauche span { padding: 0 8% 0 23%; }
+.panneau-direction.vers-gauche span { padding: 0 calc(3% + 1em) 0 calc(15% + 1em); }
 .panneau-direction:hover, .panneau-direction:focus-visible { color: var(--papier); }
 .panneau-direction:hover .plaque, .panneau-direction:focus-visible .plaque { fill: var(--encre); stroke: var(--papier); }
 .panneau-direction:hover .filet, .panneau-direction:focus-visible .filet { stroke: var(--papier); }
-.panneau-direction:hover .vis, .panneau-direction:focus-visible .vis { fill: var(--papier); }
 .panneau-direction.vers-gauche:hover, .panneau-direction.vers-gauche:focus-visible { transform: translateX(-8px); }
 .panneau-direction.vers-droite:hover, .panneau-direction.vers-droite:focus-visible { transform: translateX(8px); }
 .panneau-direction:focus-visible { outline: none; }
@@ -238,7 +235,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* ---------- Interface fixe : plaque, menu, plan ---------- */
 .entete {
   position: fixed; z-index: 20; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: flex-start;
-  padding: 18px 22px; pointer-events: none;
+  padding: 18px 96px 18px 22px; pointer-events: none;   /* à droite, la place du bouton jour / nuit */
 }
 .entete > * { pointer-events: auto; }
 .plaque-rue {
@@ -281,7 +278,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .interieur.ouvert { opacity: 1; visibility: visible; transition: opacity 0.45s ease 0.35s, visibility 0s; }
 .interieur .haut {
   position: relative; flex: none; z-index: 3; display: flex; justify-content: flex-end; align-items: center; gap: 12px;
-  padding: 16px 22px; background: var(--papier); border-bottom: 1.5px solid var(--encre);
+  min-height: 71px; padding: 16px 96px 16px 22px; background: var(--papier); border-bottom: 1.5px solid var(--encre);
 }
 .interieur .grille {
   flex: 1; min-height: 0; overflow: hidden; display: grid; grid-template-columns: minmax(300px, 0.9fr) 1.1fr;
@@ -349,9 +346,6 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .grille-apropos { grid-template-columns: minmax(260px, 0.8fr) 1.2fr; }
 .portrait { margin: 0; align-self: center; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 20px 0; }
 .scene3d { position: relative; height: min(calc(100dvh - 200px), 640px); aspect-ratio: 520 / 575; max-width: 100%; }
-.scene3d .aura { position: absolute; inset: -8% -18% 10%; pointer-events: none;
-  background: radial-gradient(circle closest-side at calc(50% + var(--lx, 0) * 1%) calc(26% + var(--ly, 0) * 1%), color-mix(in srgb, var(--fenetre) 85%, transparent), color-mix(in srgb, var(--fenetre) 30%, transparent) 50%, transparent);
-  filter: blur(6px); }
 .scene3d .affiche, .scene3d .toile3d { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .scene3d .affiche { -webkit-user-drag: none; user-select: none; transition: opacity 0.6s; }
 .scene3d .toile3d { opacity: 0; transition: opacity 0.6s; }
@@ -382,7 +376,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   opacity: 0; visibility: hidden; transition: opacity 0.35s, visibility 0s linear 0.35s;
 }
 .liste.ouvert { opacity: 1; visibility: visible; transition: opacity 0.35s, visibility 0s; }
-.liste .haut { display: flex; justify-content: space-between; align-items: center; padding: 18px 22px; }
+.liste .haut { display: flex; justify-content: space-between; align-items: center; min-height: 71px; padding: 18px 96px 18px 22px; }
 .liste .haut h2 { margin: 0; font: 800 13px/1 var(--syne); letter-spacing: 0.16em; text-transform: uppercase; }
 .liste ol { list-style: none; margin: 0; padding: 0 22px 60px; }
 .liste li button {
@@ -403,7 +397,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 /* ---------- Petits écrans ---------- */
 @media (max-width: 760px) {
-  .entete { padding: 12px; }
+  .entete { padding: 12px 84px 12px 12px; }
+  .bascule-mode { top: 12px; right: 12px; }
+  .liste .haut { min-height: 59px; padding: 12px 84px 12px 14px; }
   .menu a:not(.liste-lien), .menu .cache-mobile { display: none; }
   .plan { left: 12px; right: 12px; bottom: 10px; grid-template-columns: auto 1fr; gap: 10px; }
   .plan .lieu { display: none; }
@@ -425,7 +421,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   .panneau-direction.vers-droite { right: -5%; bottom: 4%; }
   .panneau-direction span { font-size: 12.5px; letter-spacing: 0.04em; }
   .galerie { gap: 22px 12px; }
-  .interieur .haut { padding: 12px 14px; }
+  .interieur .haut { min-height: 59px; padding: 12px 84px 12px 14px; }
   .fermer kbd { display: none; }
   .film { padding: 0; }
   .film .cadre { width: min(78vw, 360px); }
