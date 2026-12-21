@@ -238,6 +238,13 @@
     for (let k = 0; k < 4; k++) s += cadre(x - w * 0.38, y0 - h * (0.74 - k * 0.16), w * 0.76, h * 0.13, "trait fin");
     return s;
   }
+  // les deux panneaux du mur d'accueil : des plaques émaillées en forme de flèche, vissées au mur et qui le débordent
+  function panneauDirection(cle, nom, sens) {
+    const plaque = `<svg viewBox="0 0 300 70" aria-hidden="true"${sens < 0 ? ' style="transform:scaleX(-1)"' : ""}>
+      <path class="plaque" d="M2 2H258L297 35L258 68H2Z"/><path class="filet" d="M9 9H255L287 35L255 61H9Z"/>
+      <circle class="vis" cx="17" cy="35" r="2.8"/><circle class="vis" cx="246" cy="35" r="2.8"/></svg>`;
+    return `<button type="button" class="panneau-direction ${sens < 0 ? "vers-gauche" : "vers-droite"}" data-aller="${cle}">${plaque}<span>${nom}</span></button>`;
+  }
   function plaqueDirection(x, h) {
     const top = SOL - h;
     let s = trait(`M${f(x)} ${f(SOL)}V${f(top)}`, "trait fort");
@@ -374,7 +381,7 @@
         <button type="button" data-mode="jour" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.2"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6L13 13M3 13l1.4-1.4M11.6 4.4L13 3"/></svg>Jour</button>
         <button type="button" data-mode="nuit" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 10.2A5.8 5.8 0 0 1 5.8 2.5a5.8 5.8 0 1 0 7.7 7.7Z"/></svg>Nuit</button>
       </div>
-      <p class="invitation"><button type="button" data-aller="interfaces"><span class="fleche g">←</span> Interfaces</button><button type="button" data-aller="images">Images 3D <span class="fleche">→</span></button></p>`);
+      ${panneauDirection("interfaces", "Interfaces", -1)}${panneauDirection("images", "Images 3D", 1)}`);
     $("h1", mur).style.fontSize = `${f((murW * 0.8) / 5.5)}px`;
     if (!mobile) decor += colonneMorris(murX + murW + V * 0.09, H * 0.42);
     decor += lampadaire(x + V * 0.95, H * 0.5);
