@@ -353,6 +353,33 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .grille-apropos .recit .texte { margin-bottom: 16px; }
 .grille-apropos .envoi-apropos { margin-top: 34px; }
 
+/* l'atelier : le décor dessiné derrière l'avatar, jusqu'au bord gauche de l'écran et au milieu de la gouttière */
+.portrait.atelier { position: relative; align-self: stretch; justify-content: center; }
+.decor-atelier {
+  position: absolute; top: 0; bottom: 0; pointer-events: none;
+  left: calc(-1 * clamp(20px, 5vw, 72px)); right: calc(-0.5 * clamp(24px, 5vw, 80px));
+}
+.decor-atelier svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: hidden; }
+.atelier .scene3d { z-index: 1; }
+.teinte { fill: var(--encre); stroke: none; }
+.teinte-mur { opacity: 0.03; }
+.teinte-sol { opacity: 0.08; }
+.jour-seulement { opacity: calc(0.75 * (1 - var(--nuit))); }
+.lune-atelier { fill: var(--encre); opacity: var(--nuit); }
+.etoile-atelier { fill: var(--encre); opacity: calc(var(--nuit) * 0.8); }
+
+/* ses projets en vignettes, chacune ouvre sa fiche */
+.oeuvres { display: grid; gap: 10px; margin: 2px 0 30px; max-width: 640px; }
+.oeuvres-images { grid-template-columns: repeat(6, 1fr); }
+.oeuvres-ecrans { grid-template-columns: repeat(3, 1fr); }
+.vignette {
+  display: block; padding: 0; border: 0; background: var(--encre); cursor: pointer;
+  box-shadow: 0 0 0 1.5px var(--encre); transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.vignette img { display: block; width: 100%; aspect-ratio: 9 / 16; object-fit: cover; }
+.oeuvres-ecrans .vignette img { aspect-ratio: 16 / 10; object-position: top; }
+.vignette:hover, .vignette:focus-visible { transform: translate(-3px, -3px); box-shadow: 0 0 0 1.5px var(--encre), 5px 5px 0 0 var(--encre); outline: none; }
+
 .comparaison { margin: 0 0 40px; max-width: 520px; }
 .comparaison h3, .supplement h3 { font: 800 13px/1 var(--syne); letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 12px; }
 .comparaison .zone { position: relative; aspect-ratio: 9 / 16; max-height: 70vh; box-shadow: 0 0 0 1.5px var(--encre); cursor: none; touch-action: none; overflow: hidden; }
@@ -408,6 +435,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   .interieur .grille > * + * { margin-top: 28px; }
   .defile, .fixe { overflow: visible; padding: 0; }
   .scene3d { height: 46vh; margin: 0 auto; }
+  .decor-atelier { left: -18px; right: -18px; }
+  .oeuvres-images { grid-template-columns: repeat(3, 1fr); }
   .panneau.contact { grid-template-columns: 1fr; gap: 14px; padding: 18px 16px; }
   .contact .ct-intro, .contact .retour { display: none; }
   .liens { margin-bottom: 4px; }

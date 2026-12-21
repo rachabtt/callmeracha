@@ -526,9 +526,9 @@
   // ---------- le passant : Racha, rendu en 3D, marche quand la rue avance ----------
   // Deux bandes de 19 images (medias/passant, outils/avatar/marcher_mixamo.py) : l'image 0 debout (l'attente de Mixamo),
   // puis le cycle de marche de Mixamo en 18 images, vers la droite (racha-d) ou vers la gauche (racha-g), vu 16° au-dessus
-  // de l'horizontale. Un cycle (deux pas) couvre 0,7338 fois la hauteur d'une image : la phase avance d'autant que la rue
+  // de l'horizontale. Un cycle (deux pas) couvre 0,747 fois la hauteur d'une image : la phase avance d'autant que la rue
   // défile, les pieds ne glissent pas. Ses pieds sont à 6,74 % du bas ; l'ombre est dans les images.
-  const PASSANT = { images: 18, ratio: 202 / 280, cycle: 0.7338, sol: 0.0674 };
+  const PASSANT = { images: 18, ratio: 202 / 280, cycle: 0.747, sol: 0.0674 };
   let vuePassant = -1;
   function construirePassant() {
     if (passant) passant.remove();
@@ -791,6 +791,7 @@
   function fermer(depuisHistorique) {
     if (ouvertIdx < 0) return;
     observateurPage?.disconnect();
+    observateurAtelier?.disconnect();
     const i = ouvertIdx;
     ouvertIdx = -1;
     interieur.classList.remove("ouvert");
@@ -899,13 +900,124 @@
     const sv = e.target.closest("[data-interface-suivante]");
     if (sv) ouvrirInterface(+sv.dataset.interfaceSuivante);
   });
+  // ---------- l'atelier de Racha : le décor dessiné de la page « À propos de moi » ----------
+  // On entre dans l'immeuble « Ici travaille Racha » : un atelier sous les toits, une verrière sur Paris, deux de ses
+  // affiches au mur, une suspension qui s'allume la nuit. Les repères viennent du cadrage de l'avatar
+  // (outils/avatar/avatar3d-source.js : caméra à 52 % de sa taille, champ de 24°) : dans le cadre 3D, l'horizon est à
+  // 48,2 % de la hauteur ; le mur du fond, posé 1,40 m derrière lui, rejoint le sol à 84 %, et 1 m sur ce mur y mesure
+  // 38,3 % de la hauteur du cadre.
+  let observateurAtelier = null;
+  function dessinerAtelier(fig) {
+    const zone = $(".decor-atelier", fig), boite = $(".scene3d", fig);
+    if (!zone || !boite) return;
+    const rz = zone.getBoundingClientRect(), rb = boite.getBoundingClientRect();
+    const W = rz.width, Hz = rz.height;
+    if (!W || !Hz || !rb.height) return;
+    const bx = rb.left - rz.left, by = rb.top - rz.top, bw = rb.width, bh = rb.height;
+    const cx = bx + bw / 2, horizon = by + bh * 0.482, raccord = by + bh * 0.84, m = bh * 0.383;
+    const rnd = alea(11);
+    let s = "";
+
+    // mur et sol, à peine teintés ; plinthe ; lames du parquet vers le point de fuite
+    s += `<rect class="teinte teinte-mur" x="0" y="0" width="${f(W)}" height="${f(raccord)}"/>`;
+    s += `<rect class="teinte teinte-sol" x="0" y="${f(raccord)}" width="${f(W)}" height="${f(Hz - raccord)}"/>`;
+    let lames = "";
+    const pasLame = m * 0.17, t = (Hz - horizon) / (raccord - horizon);
+    for (let k = -80; k <= 80; k++) {
+      const xr = cx + k * pasLame, xb = cx + (xr - cx) * t;
+      if (Math.max(xr, xb) < -20 || Math.min(xr, xb) > W + 20) continue;
+      lames += `M${f(xr)} ${f(raccord)}L${f(xb)} ${f(Hz)}`;
+    }
+    s += trait(lames, "trait loin");
+
+    // la verrière, à sa droite : vitres, toits de Paris au loin, lune et fenêtres allumées la nuit
+    const x0 = cx + m * 0.08, x1 = Math.min(W - m * 0.22, cx + m * 1.4), appui = raccord - m * 0.82, linteau = Math.max(22, raccord - m * 3.1);
+    if (x1 - x0 > m * 0.5) {
+      s += `<defs><clipPath id="vitre-atelier"><rect x="${f(x0)}" y="${f(linteau)}" width="${f(x1 - x0)}" height="${f(appui - linteau)}"/></clipPath></defs>`;
+      s += `<rect class="fond" x="${f(x0)}" y="${f(linteau)}" width="${f(x1 - x0)}" height="${f(appui - linteau)}"/>`;
+      let dehors = "", toits = "", allumees = "";
+      const base = appui - m * 0.02;
+      for (let x = x0 - m * 0.1; x < x1 + m * 0.1;) {
+        const l = m * (0.18 + rnd() * 0.2), haut = m * (0.14 + rnd() * 0.2), toit = m * (0.07 + rnd() * 0.06), retrait = l * 0.12;
+        toits += `M${f(x)} ${f(base)}V${f(base - haut)}L${f(x + retrait)} ${f(base - haut - toit)}H${f(x + l - retrait)}L${f(x + l)} ${f(base - haut)}V${f(base)}`;
+        toits += `M${f(x)} ${f(base - haut)}H${f(x + l)}`;
+        if (rnd() < 0.7) { const c = x + l * (0.25 + rnd() * 0.45), ch = m * 0.06; toits += `M${f(c)} ${f(base - haut - toit)}v${f(-ch)}h${f(m * 0.04)}v${f(ch)}`; }
+        for (let e = 0; e < 2; e++) for (let k = 0; k < 3; k++) {
+          const fx = x + l * (0.16 + k * 0.27), fy = base - haut + m * (0.035 + e * 0.075);
+          if (fy > base - m * 0.05) continue;
+          dehors += cadre(fx, fy, l * 0.12, m * 0.045, "trait fin");
+          if (rnd() < 0.35) allumees += `<rect class="vitre-allumee" x="${f(fx)}" y="${f(fy)}" width="${f(l * 0.12)}" height="${f(m * 0.045)}"/>`;
+        }
+        x += l + m * (0.01 + rnd() * 0.05);
+      }
+      const nx = x0 + (x1 - x0) * 0.68, ny = linteau + (appui - linteau) * 0.3, nr = m * 0.075;  // nuage le jour, lune la nuit
+      dehors += `<g class="jour-seulement"><path class="trait fin" d="M${f(nx - nr * 2.4)} ${f(ny)}a${f(nr)} ${f(nr)} 0 0 1 ${f(nr * 1.4)} ${f(-nr * 0.9)}a${f(nr * 1.3)} ${f(nr * 1.3)} 0 0 1 ${f(nr * 2.3)} ${f(-nr * 0.3)}a${f(nr)} ${f(nr)} 0 0 1 ${f(nr * 1.3)} ${f(nr * 1.2)}Z"/></g>`;
+      dehors += `<circle class="lune-atelier" cx="${f(nx)}" cy="${f(ny - nr)}" r="${f(nr * 0.85)}"/>`;
+      for (let k = 0; k < 9; k++) dehors += `<circle class="etoile-atelier" cx="${f(x0 + (x1 - x0) * rnd())}" cy="${f(linteau + (appui - linteau) * rnd() * 0.5)}" r="1"/>`;
+      s += `<g clip-path="url(#vitre-atelier)">${dehors}${trait(toits, "trait fin")}${allumees}</g>`;
+      // l'ossature d'acier de la verrière : trois travées, des traverses régulières
+      let acier = "";
+      for (let k = 1; k < 3; k++) acier += `M${f(x0 + ((x1 - x0) * k) / 3)} ${f(linteau)}V${f(appui)}`;
+      const rangs = Math.max(2, Math.round((appui - linteau) / (m * 0.42)));
+      for (let k = 1; k < rangs; k++) acier += `M${f(x0)} ${f(linteau + ((appui - linteau) * k) / rangs)}H${f(x1)}`;
+      s += trait(acier) + cadre(x0, linteau, x1 - x0, appui - linteau, "trait fort");
+      s += ligne(x0 - m * 0.06, appui, x1 + m * 0.06, appui, "trait fort") + ligne(x0 - m * 0.04, appui + m * 0.05, x1 + m * 0.04, appui + m * 0.05, "trait fin");
+    }
+
+    // deux affiches de ses projets, accrochées au mur libre à sa gauche
+    const libre = cx - m * 0.36, cadres = [];
+    const accrocher = (p, xc, yc, w, ratio) => {
+      if (!p || xc - w / 2 < 6) return "";
+      const h = w * ratio, x = xc - w / 2, y = yc - h / 2, marge = w * 0.09, clou = y - h * 0.16;
+      cadres.push({ g: x, d: x + w, clou });
+      return ligne(x + w * 0.2, y, xc, clou, "trait fin") + ligne(x + w * 0.8, y, xc, clou, "trait fin") + `<circle class="plein" cx="${f(xc)}" cy="${f(clou)}" r="1.6"/>`
+        + `<rect class="fond" x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}"/>`
+        + `<image href="medias/affiches/${p.slug}.jpg" x="${f(x + marge)}" y="${f(y + marge)}" width="${f(w - 2 * marge)}" height="${f(h - 2 * marge)}" preserveAspectRatio="xMidYMid slice"/>`
+        + cadre(x, y, w, h, "trait fort") + cadre(x + marge, y + marge, w - 2 * marge, h - 2 * marge, "trait fin");
+    };
+    const wa = Math.min(m * 0.4, libre * 0.42);
+    s += accrocher(PROJETS[0], libre * 0.62, raccord - m * 1.52, wa, 16 / 9);
+    if (libre > m * 0.95) s += accrocher(PROJETS[1], libre * 0.62 - wa * 1.12, raccord - m * 1.72, wa * 0.72, 16 / 9);
+
+    // une suspension au-dessus de son épaule ; la nuit, elle s'allume. Au-dessus d'un cadre, elle remonte plus haut que
+    // son clou ; sans la place, elle n'est pas dessinée.
+    const lx = Math.max(m * 0.3, cx - m * 0.62), abat = m * 0.15;
+    let ly = Math.max(m * 0.5, by + bh * 0.01);
+    cadres.forEach((c) => { if (lx + abat > c.g - 4 && lx - abat < c.d + 4) ly = Math.min(ly, c.clou - abat - 8); });
+    if (ly > 10) {
+      s += `<circle class="halo" cx="${f(lx)}" cy="${f(ly + abat)}" r="${f(m * 0.9)}"/>`;
+      s += ligne(lx, 0, lx, ly, "trait fin");
+      s += `<path class="vitre-allumee" d="M${f(lx - abat * 0.3)} ${f(ly)}L${f(lx - abat)} ${f(ly + abat)}H${f(lx + abat)}L${f(lx + abat * 0.3)} ${f(ly)}Z"/>`;
+      s += trait(`M${f(lx - abat * 0.3)} ${f(ly)}L${f(lx - abat)} ${f(ly + abat)}H${f(lx + abat)}L${f(lx + abat * 0.3)} ${f(ly)}Z`, "trait fort");
+    }
+
+    // une plante en pot, au pied de la verrière
+    const px = Math.min(W - m * 0.3, x1 - m * 0.05), pb = raccord + (Hz - raccord) * 0.3, pw = m * 0.24, ph = m * 0.2;
+    if (px - cx > m * 0.55) {
+      s += `<path class="fond" d="M${f(px - pw / 2)} ${f(pb - ph)}H${f(px + pw / 2)}L${f(px + pw * 0.38)} ${f(pb)}H${f(px - pw * 0.38)}Z"/>`;
+      s += trait(`M${f(px - pw / 2)} ${f(pb - ph)}H${f(px + pw / 2)}L${f(px + pw * 0.38)} ${f(pb)}H${f(px - pw * 0.38)}Z`, "trait fort");
+      let feuilles = "";
+      [-0.9, -0.55, -0.2, 0.15, 0.5, 0.85].forEach((a, k) => {
+        const hauteur = m * (0.42 + (k % 3) * 0.12), dx = a * m * 0.36;
+        feuilles += `M${f(px + a * pw * 0.2)} ${f(pb - ph)}Q${f(px + dx * 0.3)} ${f(pb - ph - hauteur * 0.7)} ${f(px + dx)} ${f(pb - ph - hauteur)}`;
+        feuilles += `Q${f(px + dx * 0.8)} ${f(pb - ph - hauteur * 0.55)} ${f(px + a * pw * 0.2)} ${f(pb - ph)}`;
+      });
+      s += trait(feuilles);
+    }
+
+    // la coupe : l'atelier s'arrête net, le texte commence
+    if (W < innerWidth * 0.9) s += ligne(W - 0.8, 0, W - 0.8, Hz, "trait fort");
+    zone.innerHTML = svg(W, Hz, s);
+  }
+
   // ---------- la page « À propos de moi », au bout de la rue (textes repris du site actuel) ----------
   function ouvrirAPropos() {
     ouvertIdx = 200;
     interieur.innerHTML = `
       <div class="haut"><button type="button" class="fermer" data-fermer>Retour <kbd>Échap</kbd></button></div>
       <div class="grille grille-apropos">
-        <figure class="portrait" role="img" aria-label="Racha, l'avatar 3D de Sacha Buttet">
+        <figure class="portrait atelier" role="img" aria-label="Racha, l'avatar 3D de Sacha Buttet, dans son atelier">
+          <div class="decor-atelier" aria-hidden="true"></div>
           <div class="scene3d"><img class="affiche" src="medias/apropos/racha.webp" alt="" draggable="false"></div>
         </figure>
         <article class="recit defile">
@@ -915,8 +1027,10 @@
           <p class="texte">Racha, c'est mon alter ego visuel. Celui qui modélise, anime, imagine. Celui qui transforme des rues parisiennes en décors de rêve, fait courir des robots ou tomber des citrons. Racha, c'est la version 3D de moi — celle qui parle avec des images.</p>
           <h3>Ce que je fais</h3>
           <p class="texte">Je crée des images fixes ou animées, entièrement en 3D ou en mix avec des prises de vue réelles. Je modélise, j'anime, j'éclaire, je texture. Je fais de la post-prod, je m'occupe du compositing, je donne une vie propre à chaque projet.</p>
+          <div class="oeuvres oeuvres-images">${PROJETS.slice(0, 6).map((p, i) => `<button type="button" class="vignette" data-voisin="${i}" aria-label="${echapper(p.titre)}"><img src="medias/affiches/${p.slug}.jpg" alt="" loading="lazy" decoding="async"></button>`).join("")}</div>
           <p class="texte">Blender est ma langue natale, mais je parle aussi très bien After Effects, Premiere, Photoshop — et j'ai quelques astuces IA dans ma manche.</p>
           <p class="texte">Je conçois et développe aussi des sites et des applications, avec une démarche d'abord front-end : une interface soignée, pensée comme une image, qui sert le propos et met l'information en avant.</p>
+          <div class="oeuvres oeuvres-ecrans">${INTERFACES.slice(0, 3).map((it, k) => `<button type="button" class="vignette" data-interface-suivante="${k}" aria-label="${echapper(it.titre)}"><img src="${imageInterface(it.images[0].src)}" alt="" loading="lazy" decoding="async"></button>`).join("")}</div>
           <p class="texte">Toujours avec le souci du détail, une touche de magie, et beaucoup de plaisir.</p>
           <h3>Pour qui ?</h3>
           <p class="texte">Pour les marques, les studios, les artistes, les agences, les copains, les copains de copains. Bref : pour tous ceux qui ont besoin d'un univers visuel fort, d'attirer l'œil, de raconter quelque chose.</p>
@@ -927,6 +1041,11 @@
         </article>
       </div>`;
     brancherAvatar($(".scene3d", interieur));
+    const fig = $(".atelier", interieur);
+    dessinerAtelier(fig);
+    observateurAtelier?.disconnect();
+    observateurAtelier = new ResizeObserver(() => dessinerAtelier(fig));
+    observateurAtelier.observe(fig);
     interieur.classList.add("ouvert");
     document.body.style.overflow = "hidden";
     setTimeout(() => interieur.focus({ preventScroll: true }), 50);
