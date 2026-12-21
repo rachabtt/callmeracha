@@ -285,6 +285,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .interieur .grille > * { min-height: 0; }
 .defile, .fixe { overflow-y: auto; overscroll-behavior: none; padding: clamp(24px, 4vw, 56px) 0 64px; }
 .defile { padding-right: 18px; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--encre) 45%, transparent) transparent; }
+/* la colonne de droite défile jusqu'au bord de l'écran : sa barre de défilement s'y colle, le texte garde sa marge */
+.interieur .grille > .defile:last-child { margin-right: calc(-1 * clamp(20px, 5vw, 72px)); padding-right: calc(clamp(20px, 5vw, 72px) + 18px); }
 .fixe { scrollbar-width: none; }
 .fixe::-webkit-scrollbar { display: none; }
 .film { align-self: center; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 20px 0; }
@@ -434,6 +436,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   .interieur .grille { display: block; overflow-y: auto; overscroll-behavior: none; padding: 20px 18px 60px; }
   .interieur .grille > * + * { margin-top: 28px; }
   .defile, .fixe { overflow: visible; padding: 0; }
+  .interieur .grille > .defile:last-child { margin-right: 0; padding-right: 0; }
   .scene3d { height: 46vh; margin: 0 auto; }
   .decor-atelier { left: -18px; right: -18px; }
   .oeuvres-images { grid-template-columns: repeat(3, 1fr); }

@@ -526,9 +526,9 @@
   // ---------- le passant : Racha, rendu en 3D, marche quand la rue avance ----------
   // Deux bandes de 19 images (medias/passant, outils/avatar/marcher_mixamo.py) : l'image 0 debout (l'attente de Mixamo),
   // puis le cycle de marche de Mixamo en 18 images, vers la droite (racha-d) ou vers la gauche (racha-g), vu 16° au-dessus
-  // de l'horizontale. Un cycle (deux pas) couvre 0,747 fois la hauteur d'une image : la phase avance d'autant que la rue
+  // de l'horizontale. Un cycle (deux pas) couvre 0,7471 fois la hauteur d'une image : la phase avance d'autant que la rue
   // défile, les pieds ne glissent pas. Ses pieds sont à 6,74 % du bas ; l'ombre est dans les images.
-  const PASSANT = { images: 18, ratio: 202 / 280, cycle: 0.747, sol: 0.0674 };
+  const PASSANT = { images: 18, ratio: 202 / 280, cycle: 0.7471, sol: 0.0674 };
   let vuePassant = -1;
   function construirePassant() {
     if (passant) passant.remove();
@@ -630,12 +630,21 @@
   // la molette ou le pavé tactile glissés de côté font aussi avancer la rue
   addEventListener("wheel", (e) => {
     if (ouvertIdx >= 0 || liste.classList.contains("ouvert")) return;
-    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { e.preventDefault(); window.scrollBy(0, e.deltaX); }
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { e.preventDefault(); window.scrollBy(0, e.deltaX); return; }
+    // au-dessus du panneau de contact, la molette fait avancer la rue comme partout ailleurs, sauf quand le champ de
+    // message ou le panneau ont encore de quoi défiler dans ce sens (le panneau retient la molette : overscroll contain)
+    const panneau = e.target.closest?.(".panneau.contact");
+    if (!panneau) return;
+    const peutDefiler = (el) => el && (e.deltaY > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0);
+    if (peutDefiler(e.target.closest("textarea")) || peutDefiler(panneau)) return;
+    e.preventDefault();
+    window.scrollBy(0, e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? V : 1));
   }, { passive: false });
-  // pendant la saisie du formulaire, la rue ne bouge pas (le téléphone fait défiler la page vers le champ)
-  document.addEventListener("focusin", (e) => { if (e.target.closest(".formulaire")) { saisieActive = true; fige = window.scrollY; } });
+  // pendant la saisie du formulaire sur un téléphone, la rue ne bouge pas (le téléphone fait défiler la page vers le
+  // champ) ; à la souris, elle reste libre
+  document.addEventListener("focusin", (e) => { if (tactile && e.target.closest(".formulaire")) { saisieActive = true; fige = window.scrollY; } });
   document.addEventListener("focusout", (e) => {
-    if (!e.target.closest(".formulaire")) return;
+    if (!tactile || !e.target.closest(".formulaire")) return;
     saisieActive = false;
     if (Math.abs(window.scrollY - fige) > 2) window.scrollTo(0, fige);
   });
