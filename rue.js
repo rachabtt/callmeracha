@@ -880,8 +880,8 @@
     interieur.innerHTML = `
       <div class="haut"><button type="button" class="fermer" data-fermer>Retour <kbd>Échap</kbd></button></div>
       <div class="grille grille-apropos">
-        <figure class="portrait pivot${tactile ? "" : " suit"}" tabindex="0" aria-label="Racha, l'avatar 3D de Sacha Buttet">
-          <div class="vues">${vuesPivot()}</div>
+        <figure class="portrait" role="img" aria-label="Racha, l'avatar 3D de Sacha Buttet">
+          <div class="scene3d"><div class="aura"></div><img class="affiche" src="medias/apropos/racha.webp" alt="" draggable="false"></div>
         </figure>
         <article class="recit defile">
           <p class="accroche">Sacha Buttet</p>
@@ -901,73 +901,32 @@
           <p class="boutons"><button type="button" class="bouton" data-vers-contact>Écrire à Racha →</button><a class="bouton creux" href="${RACHA.instagram}" target="_blank" rel="noopener">Instagram</a></p>
         </article>
       </div>`;
-    brancherPivot($(".pivot", interieur));
+    brancherAvatar($(".scene3d", interieur));
     interieur.classList.add("ouvert");
     document.body.style.overflow = "hidden";
     setTimeout(() => interieur.focus({ preventScroll: true }), 50);
     if (location.hash !== "#a-propos") history.pushState({ apropos: true }, "", "#a-propos");
   }
-  // 120 vues rendues : 24 orientations du corps, de trois quarts (regard vers la gauche de l'écran) à trois quarts (vers
-  // la droite), sur 5 hauteurs de regard, la tête levée (rangée 0) à baissée (rangée 4). À la souris, il se tourne vers
-  // le curseur, de côté comme de haut en bas ; au doigt, on le fait pivoter en glissant.
-  const PIVOT_COL = 24, PIVOT_RANG = 5;
-  const vuesPivot = () => Array.from({ length: PIVOT_RANG * PIVOT_COL }, (_, k) => {
-    const ra = Math.floor(k / PIVOT_COL), co = k % PIVOT_COL;
-    return `<img src="medias/apropos/pivot/r${ra}-${String(co + 1).padStart(2, "0")}.webp" alt="" draggable="false"${ra === 2 && co === 11 ? ' class="active"' : ""}>`;
-  }).join("");
-  function brancherPivot(fig) {
-    const vues = $$(".vues img", fig), FACE = 11, MILIEU = 2;
-    let x = FACE, y = MILIEU, cx = FACE, cy = MILIEU, montree = MILIEU * PIVOT_COL + FACE, anim = 0, tire = false, bouge = false, x0 = 0, p0 = 0;
-    const afficher = () => {
-      const k = Math.round(y) * PIVOT_COL + Math.round(x);
-      if (k !== montree) { vues[montree].classList.remove("active"); vues[k].classList.add("active"); montree = k; }
-    };
-    const pas = () => {
-      anim = 0;
-      if (!fig.isConnected) return;
-      x += (cx - x) * 0.16; y += (cy - y) * 0.16;
-      if (Math.abs(cx - x) < 0.02) x = cx;
-      if (Math.abs(cy - y) < 0.02) y = cy;
-      afficher();
-      if (x !== cx || y !== cy) anim = requestAnimationFrame(pas);
-    };
-    const vise = (px, py = cy) => {
-      cx = borne(px, 0, PIVOT_COL - 1); cy = borne(py, 0, PIVOT_RANG - 1);
-      if (reduit) { x = cx; y = cy; afficher(); } else if (!anim) anim = requestAnimationFrame(pas);
-    };
-    // la souris, partout sur la page : l'écart aux yeux du personnage donne l'orientation, jusqu'aux bords de la fenêtre
-    const suivre = (e) => {
-      if (!fig.isConnected) { document.removeEventListener("pointermove", suivre); document.removeEventListener("mouseout", sortir); return; }
-      if (e.pointerType !== "mouse" || tire) return;
-      bouge = true;
-      const r = $(".vues", fig).getBoundingClientRect(), ox = r.left + r.width / 2, oy = r.top + r.height * 0.13;
-      const dx = e.clientX - ox, dy = e.clientY - oy;
-      const tx = borne(dx / Math.max(dx < 0 ? ox : innerWidth - ox, 1), -1, 1);
-      const ty = borne(dy / Math.max(dy < 0 ? oy : innerHeight - oy, 1), -1, 1);
-      vise(FACE + tx * (tx < 0 ? FACE : PIVOT_COL - 1 - FACE), MILIEU + ty * MILIEU);
-    };
-    const sortir = (e) => { if (!e.relatedTarget && fig.isConnected) vise(FACE, MILIEU); };   // la souris quitte la fenêtre
-    document.addEventListener("pointermove", suivre);
-    document.addEventListener("mouseout", sortir);
-    // au doigt (ou au stylet), on le fait pivoter en glissant de côté
-    fig.addEventListener("pointerdown", (e) => {
-      if (e.pointerType === "mouse") return;
-      tire = true; x0 = e.clientX; p0 = cx; fig.classList.add("tire");
-      try { fig.setPointerCapture(e.pointerId); } catch {}
+  // l'avatar 3D (three.js, commun/avatar3d.js, chargé à la première visite) : il suit le curseur des yeux, de la tête et
+  // du buste. Sans WebGL, ou en ouvrant le fichier sans serveur, l'image fixe reste à sa place.
+  let chargementAvatar = null;
+  function brancherAvatar(boite) {
+    if (location.protocol === "file:") return;
+    chargementAvatar ||= new Promise((ok, ko) => {
+      const sc = document.createElement("script");
+      sc.src = "commun/avatar3d.js";
+      sc.onload = ok;
+      sc.onerror = ko;
+      document.head.appendChild(sc);
     });
-    fig.addEventListener("pointermove", (e) => { if (tire) vise(p0 + ((e.clientX - x0) / fig.clientWidth) * PIVOT_COL * 1.1); });
-    const lacher = () => { tire = false; fig.classList.remove("tire"); };
-    fig.addEventListener("pointerup", lacher);
-    fig.addEventListener("pointercancel", lacher);
-    fig.addEventListener("keydown", (e) => {
-      const fl = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
-      if (fl) { e.preventDefault(); e.stopPropagation(); vise(Math.round(cx) + fl[0], Math.round(cy) + fl[1]); }
-    });
-    // une petite invitation à l'ouverture, tant que la souris n'a pas bougé : il tourne un peu la tête, puis revient de face
-    if (!reduit) {
-      const etapes = [[10, 2], [8, 2], [7, 1], [8, 1], [10, 2], [11, 2], [13, 2], [15, 3], [16, 3], [15, 2], [13, 2], [11, 2]];
-      etapes.forEach(([k, l], j) => setTimeout(() => { if (!tire && !bouge && fig.isConnected) vise(k, l); }, 900 + j * 110));
-    }
+    chargementAvatar.then(() => {
+      if (!boite.isConnected || !window.RachaAvatar) return;
+      window.RachaAvatar.monter(boite, "medias/apropos/racha.glb", {
+        reduit,
+        pret: () => boite.classList.add("pret3d"),
+        erreur: () => boite.querySelector(".toile3d")?.remove(),
+      });
+    }).catch(() => {});
   }
   function ouvrirInterface(k) {
     const it = INTERFACES[k], suivante = INTERFACES[(k + 1) % INTERFACES.length];

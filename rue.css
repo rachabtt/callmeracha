@@ -349,12 +349,15 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* la page « À propos de moi » : l'avatar reste en place, le texte défile */
 .grille-apropos { grid-template-columns: minmax(260px, 0.8fr) 1.2fr; }
 .portrait { margin: 0; align-self: center; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 20px 0; }
-.pivot { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-.pivot.tire { cursor: grabbing; }
-.pivot.suit { cursor: auto; }                       /* à la souris, il suit le curseur : rien à attraper */
-.pivot .vues { position: relative; height: min(calc(100dvh - 200px), 600px); aspect-ratio: 520 / 575; max-width: 100%; }
-.pivot .vues img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; pointer-events: none; -webkit-user-drag: none; }
-.pivot .vues img.active { opacity: 1; }
+.scene3d { position: relative; height: min(calc(100dvh - 200px), 640px); aspect-ratio: 520 / 575; max-width: 100%; }
+.scene3d .aura { position: absolute; inset: -8% -18% 10%; pointer-events: none;
+  background: radial-gradient(circle closest-side at calc(50% + var(--lx, 0) * 1%) calc(26% + var(--ly, 0) * 1%), color-mix(in srgb, var(--fenetre) 85%, transparent), color-mix(in srgb, var(--fenetre) 30%, transparent) 50%, transparent);
+  filter: blur(6px); }
+.scene3d .affiche, .scene3d .toile3d { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.scene3d .affiche { -webkit-user-drag: none; user-select: none; transition: opacity 0.6s; }
+.scene3d .toile3d { opacity: 0; transition: opacity 0.6s; }
+.scene3d.pret3d .toile3d { opacity: 1; }
+.scene3d.pret3d .affiche { opacity: 0; }
 .grille-apropos .recit h3 { font: 800 clamp(18px, 1.6vw, 24px)/1 var(--syne); text-transform: uppercase; letter-spacing: 0.01em; margin: 34px 0 14px; }
 .grille-apropos .recit .texte { margin-bottom: 16px; }
 .grille-apropos .envoi-apropos { margin-top: 34px; }
@@ -411,7 +414,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   .interieur .grille { display: block; overflow-y: auto; overscroll-behavior: none; padding: 20px 18px 60px; }
   .interieur .grille > * + * { margin-top: 28px; }
   .defile, .fixe { overflow: visible; padding: 0; }
-  .pivot .vues { height: 46vh; }
+  .scene3d { height: 46vh; margin: 0 auto; }
   .panneau.contact { grid-template-columns: 1fr; gap: 14px; padding: 18px 16px; }
   .contact .ct-intro, .contact .retour { display: none; }
   .liens { margin-bottom: 4px; }
