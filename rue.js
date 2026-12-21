@@ -525,10 +525,10 @@
 
   // ---------- le passant : Racha, rendu en 3D, marche quand la rue avance ----------
   // Deux bandes de 19 images (medias/passant, outils/avatar/marcher_mixamo.py) : l'image 0 debout (l'attente de Mixamo),
-  // puis le cycle de marche de Mixamo en 18 images, vers la droite (racha-d) ou vers la gauche (racha-g). Un cycle (deux
-  // pas) couvre 0,752 fois la hauteur d'une image : la phase avance d'autant que la rue défile, les pieds ne glissent pas.
-  // Les semelles sont à 6 % du bas ; l'ombre est dans les images.
-  const PASSANT = { images: 18, ratio: 202 / 280, cycle: 0.752, sol: 0.06 };
+  // puis le cycle de marche de Mixamo en 18 images, vers la droite (racha-d) ou vers la gauche (racha-g), vu 16° au-dessus
+  // de l'horizontale. Un cycle (deux pas) couvre 0,7338 fois la hauteur d'une image : la phase avance d'autant que la rue
+  // défile, les pieds ne glissent pas. Ses pieds sont à 6,74 % du bas ; l'ombre est dans les images.
+  const PASSANT = { images: 18, ratio: 202 / 280, cycle: 0.7338, sol: 0.0674 };
   let vuePassant = -1;
   function construirePassant() {
     if (passant) passant.remove();
@@ -537,7 +537,8 @@
     passant = document.createElement("div");
     passant.className = "passant";
     passant.setAttribute("aria-hidden", "true");
-    passant.style.cssText = `left:${Math.round(V * (V < 760 ? 0.08 : 0.15))}px;top:${SOL + Math.round(H * 0.05) - Math.round(h * (1 - PASSANT.sol))}px;width:${w}px;height:${h}px;--l:${w}px;--n:${PASSANT.images + 1}`;
+    // ses pieds au milieu du trottoir, qui va de SOL à SOL + 5,5 % de la hauteur
+    passant.style.cssText = `left:${Math.round(V * (V < 760 ? 0.08 : 0.15))}px;top:${SOL + Math.round(H * 0.028) - Math.round(h * (1 - PASSANT.sol))}px;width:${w}px;height:${h}px;--l:${w}px;--n:${PASSANT.images + 1}`;
     passant.innerHTML = `<span class="vue-passant vers-d" style="background-image:url(medias/passant/racha-d.webp)"></span>
       <span class="vue-passant vers-g" style="background-image:url(medias/passant/racha-g.webp)"></span>`;
     scene.append(passant);
