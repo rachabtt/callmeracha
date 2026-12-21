@@ -528,44 +528,39 @@
     $(".etat", form).textContent = "Ton logiciel de mail s'ouvre avec le message prêt : il ne reste qu'à l'envoyer.";
   }
 
-  // ---------- le passant : il marche quand la rue avance ----------
+  // ---------- le passant : Racha, rendu en 3D, marche quand la rue avance ----------
+  // Deux bandes de 17 images (medias/passant, outils/avatar/marcher.py) : l'image 0 debout, puis un cycle de marche de
+  // 16 images, vers la droite (racha-d) ou vers la gauche (racha-g). Un cycle (deux pas) couvre 0,5345 fois la hauteur
+  // d'une image : la phase avance d'autant que la rue défile, les pieds ne glissent pas. Le sol est à 4 % du bas.
+  const PASSANT = { images: 16, ratio: 202 / 280, cycle: 0.5345, sol: 0.04 };
+  let vuePassant = -1;
   function construirePassant() {
     if (passant) passant.remove();
-    const h = Math.round(H * 0.105), w = Math.round(h * 0.62);
-    foulee = (2 * Math.PI) / (4 * 46 * Math.sin(0.48) * (h / 100)); // un cycle de marche = deux pas, sans glisser
+    const h = Math.round(H * 0.13), w = Math.round(h * PASSANT.ratio);
+    foulee = (2 * Math.PI) / (PASSANT.cycle * h);
     passant = document.createElement("div");
     passant.className = "passant";
     passant.setAttribute("aria-hidden", "true");
-    passant.style.cssText = `left:${Math.round(V * (V < 760 ? 0.08 : 0.15))}px;top:${SOL + Math.round(H * 0.05) - h}px;width:${w}px;height:${h}px`;
-    const silhouette = `<path class="p-jambe-b"/><path class="p-bras-b"/><path d="M31 22C31 30 31.5 40 31 52"/>
-      <circle class="tete" cx="31" cy="12" r="7"/><path class="beret" d="M23.5 8.5C24 3 37 2 38.5 7.5C35 6.5 28 6.5 23.5 8.5ZM36 4.5l2.5-2"/>
-      <path class="p-jambe-a"/><path class="p-bras-a"/>`;
-    passant.innerHTML = `<svg viewBox="0 0 62 100" width="${w}" height="${h}"><g class="corps-passant"><g class="detour">${silhouette}</g><g>${silhouette}</g></g></svg>`;
+    passant.style.cssText = `left:${Math.round(V * (V < 760 ? 0.08 : 0.15))}px;top:${SOL + Math.round(H * 0.05) - Math.round(h * (1 - PASSANT.sol))}px;width:${w}px;height:${h}px;--l:${w}px`;
+    passant.innerHTML = `<span class="ombre-passant"></span>
+      <span class="vue-passant vers-d" style="background-image:url(medias/passant/racha-d.webp)"></span>
+      <span class="vue-passant vers-g" style="background-image:url(medias/passant/racha-g.webp)"></span>`;
     scene.append(passant);
+    vuePassant = -1;
+    animerPassant(0);
   }
   function animerPassant(dx) {
     if (!passant) return;
-    // La silhouette regarde vers +x ; on la retourne quand on remonte la rue. La phase avance toujours :
-    // c'est le retournement qui donne le sens, sinon le pas se joue à l'envers (marche arrière).
+    // la phase avance toujours ; c'est la bande (vers la droite ou vers la gauche) qui donne le sens
     const bouge = Math.abs(dx) > 0.15;
-    if (bouge) { phase += Math.min(Math.abs(dx) * foulee, 0.34); sens = dx > 0 ? 1 : -1; }
+    if (bouge) { phase += Math.min(Math.abs(dx) * foulee, (2 * Math.PI) / PASSANT.images); sens = dx > 0 ? 1 : -1; }
     allure += ((bouge ? 1 : 0) - allure) * 0.14;
-    const A = allure;
-    const membre = (hx, hy, a1, a2, l1, l2) => {
-      const kx = hx + Math.sin(a1) * l1, ky = hy + Math.cos(a1) * l1;
-      return `M${f(hx)} ${f(hy)}L${f(kx)} ${f(ky)}L${f(kx + Math.sin(a2) * l2)} ${f(ky + Math.cos(a2) * l2)}`;
-    };
-    // jambe : le genou plie pendant que la jambe revient vers l'avant (balancier), elle reste tendue en appui
-    const jambe = (p) => { const a = 0.48 * A * Math.sin(p); return membre(31, 52, a, a - 0.8 * A * Math.max(0, Math.cos(p)), 23, 23); };
-    // bras : opposé à la jambe du même côté, le coude plie davantage quand le bras passe devant
-    const bras = (p) => { const a = -0.42 * A * Math.sin(p); return membre(31, 25, a, a + 0.12 + 0.22 * A + 0.5 * Math.max(0, a), 13, 13); };
-    const poser = (c, d) => passant.querySelectorAll(c).forEach((e) => e.setAttribute("d", d));
-    poser(".p-jambe-a", jambe(phase));
-    poser(".p-jambe-b", jambe(phase + Math.PI));
-    poser(".p-bras-a", bras(phase));
-    poser(".p-bras-b", bras(phase + Math.PI));
-    // le corps est au plus haut quand les jambes se croisent, au plus bas quand elles sont écartées
-    passant.querySelector(".corps-passant").setAttribute("transform", `translate(${sens < 0 ? 62 : 0} ${f(-(1 - Math.abs(Math.sin(phase))) * 1.8 * A)}) scale(${sens} 1)`);
+    const k = allure < 0.35 ? 0 : 1 + (Math.floor((phase / (2 * Math.PI)) * PASSANT.images) % PASSANT.images);
+    const vue = k * 2 + (sens > 0 ? 0 : 1);
+    if (vue === vuePassant) return;
+    vuePassant = vue;
+    passant.dataset.sens = sens > 0 ? "d" : "g";
+    passant.style.setProperty("--k", k);
   }
 
   // ---------- la lampe : la couleur apparaît là où l'on éclaire ----------
