@@ -251,10 +251,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .menu a:hover, .menu button:hover, .menu .actif { background: var(--encre); color: var(--papier); }
 
 .plan {
-  position: fixed; z-index: 20; left: 22px; right: 22px; bottom: 16px; display: grid; grid-template-columns: auto 1fr auto; gap: 18px; align-items: center;
-  color: var(--encre);
+  position: fixed; z-index: 20; left: 22px; right: 22px; bottom: 16px; color: var(--encre);
 }
-.plan .heure { font: 500 12px/1 var(--mono); letter-spacing: 0.04em; min-width: 46px; }
 .plan .ligne { position: relative; height: 26px; margin: 0 42px; } /* marge : les étiquettes des deux bouts dépassent */
 .plan .ligne::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1.5px; background: var(--encre); opacity: 0.35; }
 .plan .rempli { position: absolute; left: 0; top: calc(50% - 0.75px); height: 1.5px; background: var(--encre); width: 0; }
@@ -266,7 +264,6 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .plan .num:hover { transform: translate(-50%, -50%) scale(1.15); }
 .plan .num.ici { background: var(--encre); color: var(--papier); }
 .plan .num.section { white-space: nowrap; width: auto; padding: 0 8px; border-radius: 999px; letter-spacing: 0.08em; text-transform: uppercase; font-size: 8.5px; }
-.plan .lieu { font: italic 400 16px/1 var(--crimson); min-width: 200px; text-align: right; white-space: nowrap; }
 
 /* ---------- L'intérieur : la fiche d'un projet ---------- */
 .interieur {
@@ -284,6 +281,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 }
 .interieur .grille > * { min-height: 0; }
 .defile, .fixe { overflow-y: auto; overscroll-behavior: none; padding: clamp(24px, 4vw, 56px) 0 64px; }
+/* une colonne qui défile rogne ce qui dépasse de son bord : le contour des images (une ombre posée à l'extérieur) et leur
+   décalage au survol. 8 px de marge intérieure à gauche, repris par la marge extérieure : le texte ne bouge pas */
+.defile, .fixe { padding-left: 8px; margin-left: -8px; }
 .defile { padding-right: 18px; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--encre) 45%, transparent) transparent; }
 /* la colonne de droite défile jusqu'au bord de l'écran : sa barre de défilement s'y colle, le texte garde sa marge */
 .interieur .grille > .defile:last-child { margin-right: calc(-1 * clamp(20px, 5vw, 72px)); padding-right: calc(clamp(20px, 5vw, 72px) + 18px); }
@@ -333,6 +333,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .capture { margin: 0; grid-column: 1 / -1; }
 .capture img { display: block; width: 100%; height: auto; background: var(--fond-it); box-shadow: 0 0 0 1.5px var(--encre), 10px 10px 0 0 var(--encre); }
 .capture.mobile { grid-column: auto; }
+/* une capture de téléphone seule (sans voisine de téléphone) prend la ligne entière et se centre */
+.capture.mobile:not(.mobile + .mobile):not(:has(+ .mobile)) { grid-column: 1 / -1; }
 .capture.mobile img { width: auto; max-width: 100%; max-height: 74vh; margin: 0 auto; border-radius: 28px; }
 .capture.fenetre img { width: auto; max-width: 100%; max-height: 78vh; margin: 0 auto; border-radius: 12px; }
 .capture.large img { border-radius: 22px; }
@@ -428,14 +430,13 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   .bascule-mode { top: 12px; right: 12px; }
   .liste .haut { min-height: 59px; padding: 12px 84px 12px 14px; }
   .menu a:not(.liste-lien), .menu .cache-mobile { display: none; }
-  .plan { left: 12px; right: 12px; bottom: 10px; grid-template-columns: auto 1fr; gap: 10px; }
-  .plan .lieu { display: none; }
+  .plan { left: 12px; right: 12px; bottom: 10px; }
   .plan .num { width: 16px; height: 16px; font-size: 0; }
   .plan .num.section { display: none; }
   .plan .ligne { margin: 0 8px; }
   .interieur .grille { display: block; overflow-y: auto; overscroll-behavior: none; padding: 20px 18px 60px; }
   .interieur .grille > * + * { margin-top: 28px; }
-  .defile, .fixe { overflow: visible; padding: 0; }
+  .defile, .fixe { overflow: visible; padding: 0; margin-left: 0; }
   .interieur .grille > .defile:last-child { margin-right: 0; padding-right: 0; }
   .scene3d { height: 46vh; margin: 0 auto; }
   .decor-atelier { left: -18px; right: -18px; }

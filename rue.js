@@ -681,14 +681,11 @@
         soleil.style.top = `${f(H * (0.2 - Math.sin(pr * Math.PI) * 0.08))}px`;
         lune.style.left = `${f(Math.min(V * 0.88, V - 76))}px`; lune.style.top = `${f(H * 0.09)}px`;
       }
-      const minutes = (mode === "nuit" ? 21 * 60 + pr * 5 * 60 : 9 * 60 + pr * 9 * 60) % (24 * 60);
-      $(".plan .heure").textContent = `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(Math.floor(minutes % 60)).padStart(2, "0")}`;
       $(".plan .rempli").style.width = `${(total > V ? borne(x / (total - V), 0, 1) : 0) * 100}%`;
       // l'arrêt le plus proche
       let proche = null, dmin = Infinity;
       arrets.forEach((s) => { const d = Math.abs(s.x - cx); if (d < dmin) { dmin = d; proche = s; } });
       arrets.forEach((s) => s.bouton && s.bouton.classList.toggle("ici", s === proche && dmin < V * 0.4));
-      $(".plan .lieu").textContent = proche ? proche.nom : "";
       // menu actif
       const section = cx < ancres.interfaces - 40 ? "apropos" : cx < ancres.carrefour ? "interfaces" : cx < ancres.images ? "" : cx < ancres.contact ? "images" : "contact";
       $$(".menu [data-aller]").forEach((m) => m.classList.toggle("actif", m.dataset.aller === section));

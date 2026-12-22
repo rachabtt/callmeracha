@@ -154,14 +154,18 @@ window.PROJETS = [
 window.INTERFACES = [
   {
     slug: "apparts-3d", titre: "Apparts 3D", type: "Site 3D interactif", cadre: "Projet personnel", annee: 2026,
-    barre: "rachabtt.github.io/apparts", couleur: "#ff8a5b", fond: "#1d1631",
+    barre: "Apparts 3D", couleur: "#ff8a5b", fond: "#1d1631",
     phrase: "Des appartements en maquettes 3D, à visiter, à réagencer et à partager par un simple lien.",
     texte: "Chaque logement est reconstitué d'après photos et posé comme une maison de poupée. On tourne autour, on entre, on déplace les meubles, on compare des variantes, puis on partage le résultat. L'interface reste éditoriale : un grand titre, peu de boutons, la 3D au centre.",
     role: "Conception, 3D et développement", outils: ["three.js", "TypeScript", "Vite"],
-    etat: "En ligne", lien: "https://rachabtt.github.io/apparts/", credits: "",
+    etat: "En ligne", lien: null, credits: "",
     images: [
       { src: "apparts-3d/1.jpg", format: "bureau", legende: "L'accueil : un carrousel de maquettes" },
       { src: "apparts-3d/2.jpg", format: "bureau", legende: "La visite, avec les outils pour réagencer" },
+      { src: "apparts-3d/4.jpg", format: "bureau", legende: "La vue de dessus, en plan" },
+      { src: "apparts-3d/5.jpg", format: "bureau", legende: "Agencer : chaque meuble se déplace, ce qui gêne est signalé" },
+      { src: "apparts-3d/6.jpg", format: "bureau", legende: "L'optimiseur cherche l'agencement qui libère le plus de sol" },
+      { src: "apparts-3d/7.jpg", format: "mobile", legende: "Sur téléphone" },
       { src: "apparts-3d/3.jpg", format: "bureau", legende: "Le mobilier, pièce par pièce" },
     ],
   },
