@@ -448,7 +448,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   .defile, .fixe { overflow: visible; padding: 0; margin-left: 0; }
   .interieur .grille > .defile:last-child { margin-right: 0; padding-right: 0; }
   .scene3d { height: 46vh; margin: 0 auto; }
-  .decor-atelier { left: -18px; right: -18px; }
+  .decor-atelier { top: -20px; left: -18px; right: -18px; }   /* jusqu'au filet sous le bouton Retour : la marge haute de la page fait 20 px */
   .oeuvres-images { grid-template-columns: repeat(3, 1fr); }
   .panneau.contact { grid-template-columns: 1fr; gap: 12px; padding: 16px 16px 14px; }
   .contact h2 { font-size: 22px; margin-bottom: 0.3em; }
@@ -470,6 +470,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   .interieur .haut { min-height: 59px; padding: 12px 84px 12px 14px; }
   .fermer kbd { display: none; }
   .film { padding: 0; }
+  .comparaison { margin-inline: auto; text-align: center; }
+  .comparaison .zone { margin-inline: auto; }
   .film .cadre { width: min(78vw, 360px); }
   .fiche { grid-template-columns: 96px 1fr; }
   .liste li button { grid-template-columns: 34px 1fr 44px; }

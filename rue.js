@@ -764,7 +764,7 @@
           <dl class="fiche">${fiche.map(([k, v]) => `<dt>${k}</dt><dd>${typeof v === "string" && !v.startsWith("<") ? echapper(v) : v}</dd>`).join("")}
             <dt>Outils</dt><dd class="pastilles">${p.outils.map((o) => `<span>${o}</span>`).join("")}</dd></dl>
           <p class="credits">${echapper(p.credits)}</p>
-          ${p.comparaison ? `<section class="comparaison"><h3>Le décor, puis la 3D</h3><div class="zone"><img decoding="async" src="medias/comparaisons/${p.slug}-avant.jpg" alt="L'allée du centre commercial, vide"><img class="apres" src="medias/comparaisons/${p.slug}-apres.jpg" alt="La même allée, avec l'araignée en 3D"></div><p>${tactile ? "Fais glisser ton doigt" : "Passe la souris"} : l'araignée n'existe que là où tu éclaires. Le plan est le même, seule la 3D change.</p></section>` : ""}
+          ${p.comparaison ? `<section class="comparaison"><h3>Le décor, puis la 3D</h3><div class="zone"><img decoding="async" src="medias/comparaisons/${p.slug}-avant.jpg" alt="${echapper(p.avantAlt)}"><img class="apres" src="medias/comparaisons/${p.slug}-apres.jpg" alt="${echapper(p.apresAlt)}"></div><p>${tactile ? "Fais glisser ton doigt" : "Passe la souris"} : ${echapper(p.consigne)}</p></section>` : ""}
           ${p.extra ? `<section class="supplement"><h3>L'apparition de Roger</h3><video data-differee data-src="${media("films", p.extra)}" muted loop playsinline preload="none"></video></section>` : ""}
           <nav class="suite" aria-label="Projets voisins">
             <button type="button" data-voisin="${(i - 1 + PROJETS.length) % PROJETS.length}"><span>← N° ${((i - 1 + PROJETS.length) % PROJETS.length) + 1}</span><strong>${echapper(prec.titre)}</strong></button>
@@ -774,7 +774,7 @@
       </div>`;
     brancherFilm();
     differer(interieur);
-    if (p.comparaison) brancherComparaison($(".comparaison .zone", interieur));
+    if (p.comparaison) brancherComparaison($(".comparaison .zone", interieur), p.lampe);
     if (depuis && !reduit) {
       const r = depuis.getBoundingClientRect();
       scene.style.transformOrigin = `${f(r.left + r.width / 2)}px ${f(r.top + r.height / 2)}px`;
@@ -831,7 +831,7 @@
       v.src = media("films-son", b.dataset.version); v.play().catch(() => {});
     }));
   }
-  function brancherComparaison(zone) {
+  function brancherComparaison(zone, [cx, cy] = [0.5, 0.62]) { // cx, cy : centre du trajet de la lampe automatique, en part de l'image
     const apres = $(".apres", zone);
     const pts = Array.from({ length: 6 }, () => ({ x: -999, y: -999 }));
     let cible = { x: -999, y: -999 }, r = 0, dedans = false, actif = true, fantome = true, t = 0;
@@ -846,7 +846,7 @@
       const R = zone.clientWidth * 0.26;
       if (fantome) {
         t += 0.016;
-        cible = { x: zone.clientWidth * (0.5 + 0.22 * Math.sin(t * 1.1)), y: zone.clientHeight * (0.62 + 0.12 * Math.sin(t * 0.8 + 1)) };
+        cible = { x: zone.clientWidth * (cx + 0.22 * Math.sin(t * 1.1)), y: zone.clientHeight * (cy + 0.12 * Math.sin(t * 0.8 + 1)) };
         if (pts[0].x < -900) pts.forEach((q) => Object.assign(q, cible));
       }
       r += ((dedans || fantome ? R : 0) - r) * 0.14;

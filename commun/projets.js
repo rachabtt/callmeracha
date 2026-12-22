@@ -20,6 +20,9 @@ window.PROJETS = [
     credits: "Idée, 3D, compositing et montage : Racha. Assets 3D extérieurs : Sketchfab, licence CC0.",
     une: "Une façade du canal Saint-Martin disparaît sous les fleurs",
     verdict: "La rue est vraie. Les fleurs sont en 3D.",
+    comparaison: true,
+    consigne: "les fleurs ne poussent que là où tu éclaires. La rue est vraie, la végétation est en 3D.",
+    avantAlt: "La rue, telle qu'elle a été filmée", apresAlt: "La même rue, envahie de fleurs en 3D",
     couleur: "#5f8a3a",
   },
   {
@@ -31,6 +34,10 @@ window.PROJETS = [
     credits: "Idée, prise de vue, 3D, compositing et montage : Racha.",
     une: "Un immeuble haussmannien emballé de noir en plein Paris",
     verdict: "L'immeuble est vrai. Les voiles et les montgolfières sont en 3D.",
+    comparaison: true,
+    consigne: "les voiles ne tombent que là où tu éclaires. L'immeuble est vrai, les voiles sont en 3D.",
+    avantAlt: "L'immeuble, tel qu'il a été filmé", apresAlt: "Le même immeuble, drapé de voiles en 3D",
+    lampe: [0.5, 0.38],
     couleur: "#2b2f3a",
   },
   {
@@ -66,6 +73,8 @@ window.PROJETS = [
     verdict: "L'allée est vraie. L'araignée, heureusement, est en 3D.",
     couleur: "#1d1d1f",
     comparaison: true,
+    consigne: "l'araignée n'existe que là où tu éclaires. Le plan est le même, seule la 3D change.",
+    avantAlt: "L'allée du centre commercial, vide", apresAlt: "La même allée, avec l'araignée en 3D",
   },
   {
     slug: "drift-au-pompidou", titre: "Drift au Pompidou", accroche: "When life gives you lemons",
@@ -76,6 +85,10 @@ window.PROJETS = [
     credits: "Idée, prise de vue, 3D, simulation, compositing et montage : Racha.",
     une: "Une Mini drifte devant le Centre Pompidou et sème des centaines de citrons",
     verdict: "Beaubourg est vrai. Les parasols, les glaçons, la Mini et les citrons sont en 3D.",
+    comparaison: true,
+    consigne: "la Mini et ses citrons n'existent que là où tu éclaires. La place est vraie, le reste est en 3D.",
+    avantAlt: "La place devant le Centre Pompidou, telle qu'elle a été filmée", apresAlt: "La même place, avec la Mini et les citrons en 3D",
+    lampe: [0.5, 0.45],
     couleur: "#e8c21b",
   },
   {
