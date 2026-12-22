@@ -843,7 +843,7 @@
     zone.addEventListener("pointerup", (e) => { if (e.pointerType !== "mouse") dedans = false; });
     const tour = () => {
       if (!actif || !zone.isConnected) return;
-      const R = zone.clientWidth * 0.26;
+      const R = zone.clientWidth * 0.4;
       if (fantome) {
         t += 0.016;
         cible = { x: zone.clientWidth * (cx + 0.22 * Math.sin(t * 1.1)), y: zone.clientHeight * (cy + 0.12 * Math.sin(t * 0.8 + 1)) };
