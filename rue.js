@@ -410,7 +410,7 @@
       immeubles.push(it);
       arrets.push({ x: x + W / 2, nom: `N° ${i + 1} · ${p.titre}`, projet: i });
       if (i % 2 === 1) decor += lampadaire(x + W, H * 0.5);
-      else if (i % 4 === 0) decor += arbre(x + W, H * 0.42, rnd, (W - bw) * 0.4);
+      else if (!mobile && i % 4 === 0) decor += arbre(x + W, H * 0.42, rnd, (W - bw) * 0.4);
       else { decor += potelet(x + W - 14) + potelet(x + W + 14); }
       if (i === 5 && !mobile) decor += banc(x + W * 0.2);
       x += W;
@@ -1124,6 +1124,41 @@
       if (n != null) allerA(n);
     }
   });
+  // sur écran tactile, glisser le doigt de côté fait avancer la rue autant que de haut en bas ; au lâcher, elle garde
+  // son élan puis ralentit, comme un défilement natif
+  if (tactile) {
+    let depart = null, axe = null, dernier = 0, instant = 0, vitesse = 0, elan = 0;
+    addEventListener("touchstart", (e) => {
+      cancelAnimationFrame(elan);
+      depart = null; axe = null;
+      if (ouvertIdx >= 0 || liste.classList.contains("ouvert") || saisieActive || e.touches.length > 1) return;
+      const t = e.touches[0];
+      depart = { x: t.clientX, y: t.clientY }; dernier = t.clientX; instant = e.timeStamp; vitesse = 0;
+    }, { passive: true });
+    addEventListener("touchmove", (e) => {
+      if (!depart) return;
+      const t = e.touches[0], dx = t.clientX - depart.x, dy = t.clientY - depart.y;
+      if (!axe && Math.hypot(dx, dy) > 8) axe = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+      if (axe !== "x") return;
+      e.preventDefault();
+      const pas = t.clientX - dernier, dt = Math.max(1, e.timeStamp - instant);
+      window.scrollBy(0, -pas);
+      vitesse = vitesse * 0.6 + (-pas / dt) * 0.4;   // px par milliseconde, lissée
+      dernier = t.clientX; instant = e.timeStamp;
+    }, { passive: false });
+    addEventListener("touchend", () => {
+      if (axe !== "x") { depart = null; return; }
+      depart = null; axe = null;
+      let v = vitesse * 16, avant = performance.now();
+      const glisser = (maintenant) => {
+        const k = Math.min(3, (maintenant - avant) / 16); avant = maintenant;
+        window.scrollBy(0, v * k);
+        v *= Math.pow(0.94, k);
+        if (Math.abs(v) > 0.4) elan = requestAnimationFrame(glisser);
+      };
+      elan = requestAnimationFrame(glisser);
+    }, { passive: true });
+  }
   // sur écran tactile, la rue s'arrête devant l'immeuble le plus proche quand on lâche
   let aimant;
   if (tactile) addEventListener("scroll", () => {
