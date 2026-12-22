@@ -528,21 +528,32 @@
   // puis le cycle de marche de Mixamo en 18 images, vers la droite (racha-d) ou vers la gauche (racha-g), vu 16° au-dessus
   // de l'horizontale. Un cycle (deux pas) couvre 0,7471 fois la hauteur d'une image : la phase avance d'autant que la rue
   // défile, les pieds ne glissent pas. Ses pieds sont à 6,74 % du bas ; l'ombre est dans les images.
+  // Quand la rue file vite, il court : la course « Fast Run » de Mixamo en 12 images (racha-course-d/-g), même
+  // cadrage, image carrée pour ses jambes tendues ; un cycle couvre 1,4291 hauteur d'image.
   const PASSANT = { images: 18, ratio: 202 / 280, cycle: 0.7471, sol: 0.0674 };
-  let vuePassant = -1;
+  const COURSE = { images: 12, ratio: 1, cycle: 1.4291 };
+  // vitesse de la rue, en hauteurs de Racha par seconde, lissée sur un quart de seconde : il se met à courir au-dessus
+  // de COURIR, se remet à marcher sous MARCHER (l'écart évite qu'il hésite entre les deux)
+  const COURIR = 7, MARCHER = 4;
+  let vuePassant = -1, hPassant = 1, fouleeCourse = 0.04, vitessePassant = 0, court = false, avantPassant = 0;
   function construirePassant() {
     if (passant) passant.remove();
-    const h = Math.round(H * 0.13), w = Math.round(h * PASSANT.ratio);
+    const h = Math.round(H * 0.13), w = Math.round(h * PASSANT.ratio), wc = Math.round(h * COURSE.ratio), marge = Math.round((wc - w) / 2);
     foulee = (2 * Math.PI) / (PASSANT.cycle * h);
+    fouleeCourse = (2 * Math.PI) / (COURSE.cycle * h);
+    hPassant = h;
     passant = document.createElement("div");
     passant.className = "passant";
     passant.setAttribute("aria-hidden", "true");
     // ses pieds au milieu du trottoir, qui va de SOL à SOL + 5,5 % de la hauteur
     passant.style.cssText = `left:${Math.round(V * (V < 760 ? 0.08 : 0.15))}px;top:${SOL + Math.round(H * 0.028) - Math.round(h * (1 - PASSANT.sol))}px;width:${w}px;height:${h}px;--l:${w}px;--n:${PASSANT.images + 1}`;
-    passant.innerHTML = `<span class="vue-passant vers-d" style="background-image:url(medias/passant/racha-d.webp)"></span>
-      <span class="vue-passant vers-g" style="background-image:url(medias/passant/racha-g.webp)"></span>`;
+    const course = `left:${-marge}px;right:${-marge}px;--l:${wc}px;--n:${COURSE.images}`;
+    passant.innerHTML = `<span class="vue-passant marche vers-d" style="background-image:url(medias/passant/racha-d.webp)"></span>
+      <span class="vue-passant marche vers-g" style="background-image:url(medias/passant/racha-g.webp)"></span>
+      <span class="vue-passant course vers-d" style="background-image:url(medias/passant/racha-course-d.webp);${course}"></span>
+      <span class="vue-passant course vers-g" style="background-image:url(medias/passant/racha-course-g.webp);${course}"></span>`;
     scene.append(passant);
-    ["d", "g"].forEach((s) => { new Image().src = `medias/passant/racha-${s}.webp`; });
+    ["d", "g", "course-d", "course-g"].forEach((s) => { new Image().src = `medias/passant/racha-${s}.webp`; });
     vuePassant = -1;
     animerPassant(0);
   }
@@ -550,14 +561,25 @@
     if (!passant) return;
     // la phase avance toujours ; c'est la bande (vers la droite ou vers la gauche) qui donne le sens
     const bouge = Math.abs(dx) > 0.15;
-    // au plus deux cycles par seconde : quand la rue file plus vite, il garde un pas de marche au lieu de trottiner
-    if (bouge) { phase += Math.min(Math.abs(dx) * foulee, (2 * Math.PI) / 30); sens = dx > 0 ? 1 : -1; }
+    const maintenant = performance.now(), dt = borne(maintenant - (avantPassant || maintenant - 16.7), 4, 50) / 1000;
+    avantPassant = maintenant;
+    vitessePassant += (Math.abs(dx) / hPassant / dt - vitessePassant) * (1 - Math.exp(-dt / 0.25));
+    if (!court && !reduit && vitessePassant > COURIR) court = true;
+    else if (court && vitessePassant < MARCHER) court = false;
+    // au plus deux cycles de marche par seconde (au-delà il garderait un pas de marche plutôt que de trottiner), au plus
+    // 2,4 cycles de course
+    if (bouge) {
+      phase += court ? Math.min(Math.abs(dx) * fouleeCourse, 2 * Math.PI * 2.4 * dt) : Math.min(Math.abs(dx) * foulee, 2 * Math.PI * 2 * dt);
+      sens = dx > 0 ? 1 : -1;
+    }
     allure += ((bouge ? 1 : 0) - allure) * 0.14;
-    const k = allure < 0.35 ? 0 : 1 + (Math.floor((phase / (2 * Math.PI)) * PASSANT.images) % PASSANT.images);
-    const vue = k * 2 + (sens > 0 ? 0 : 1);
+    const enCourse = court && allure >= 0.35, n = enCourse ? COURSE.images : PASSANT.images;
+    const k = allure < 0.35 ? 0 : (enCourse ? 0 : 1) + (Math.floor((phase / (2 * Math.PI)) * n) % n);
+    const vue = (k * 2 + (sens > 0 ? 0 : 1)) * 2 + (enCourse ? 1 : 0);
     if (vue === vuePassant) return;
     vuePassant = vue;
     passant.dataset.sens = sens > 0 ? "d" : "g";
+    passant.dataset.allure = enCourse ? "course" : "marche";
     passant.style.setProperty("--k", k);
   }
 
